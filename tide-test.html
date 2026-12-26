@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>tide test</title><pre id="o">loading…</pre><script>
+const o=document.getElementById('o');const log=s=>o.textContent+='\n'+s;
+(async()=>{
+ const base='https://erddap.marine.ie/erddap/tabledap/IMI_TidePrediction_HighLow.json';
+ try{const r=await fetch(base+'?stationID,longitude,latitude&distinct()');const j=await r.json();log('STATIONS OK '+j.table.rows.length+' '+JSON.stringify(j.table.rows.slice(0,3)))}catch(e){log('STATIONS FAIL '+e)}
+ try{const r=await fetch(base+'?time,tide_time_category,Water_Level_ODMalin&stationID=%22Bray_Harbour%22&time%3E=now-12hours&time%3C=now%2B2days');const j=await r.json();log('BRAY OK '+JSON.stringify(j.table.rows.slice(0,6)))}catch(e){log('BRAY FAIL '+e)}
+ try{const r=await fetch('https://marine-api.open-meteo.com/v1/marine?latitude=53.14&longitude=-6.04&hourly=sea_level_height_msl&forecast_days=2&timezone=GMT');const j=await r.json();log('OM OK '+JSON.stringify(j.hourly.sea_level_height_msl.slice(0,12)))}catch(e){log('OM FAIL '+e)}
+})();
+</script>
