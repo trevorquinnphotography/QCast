@@ -1386,7 +1386,7 @@ function renderHome(){
   else if(colOk&&starOk&&ses?.kind==='set')head=`A good evening ahead for ${W1} and ${W2}`;
   else if(colOk)head=`Good chance of ${W1} ${when}`;
   else if(starOk)head=`Look out for ${W2} tonight`;
-  else if(best&&best.s>=50)head=`Cloudy for now. Best night for stars: <em class="hn">${nname(best.n,nlist.indexOf(best)).replace('Tonight','tonight')}</em>`;
+  else if(best&&best.s>=50)head=`Cloudy for now. Best night for stars: <em class="hn">${new Date(Date.parse(best.n.key+'T12:00:00Z')).toLocaleDateString('en',{weekday:'long',timeZone:'UTC'})} night</em>`;
   else head='Mostly cloudy skies for the next few nights';
   const dateTxt=new Date((now+tz)*1000).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+', '+hhmm(now);
   /* light tiles */
