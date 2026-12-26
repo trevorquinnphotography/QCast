@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Skycast – multi-source weather</title>
+<title>QCast – multi-source weather</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <body data-tab="weather">
 
 <style>
-header{background:var(--sky);color:#fff;padding:14px 0 0}
+header{background:var(--sky);color:#fff;padding:10px 0 0}
 .wbar{display:block;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff14;border-left:6px solid var(--wc);color:#fff;text-decoration:none}
 .wbar b{display:block;font-size:15px}.wbar span{display:block;font-size:13px;opacity:.9}
 .wbar.none{border-left-color:#2fa36b;padding:6px 12px}.wbar.none b{font-size:14px;font-weight:600;display:inline}.wbar.none span{display:inline;margin-left:4px}
@@ -49,15 +49,18 @@ header{background:var(--sky);color:#fff;padding:14px 0 0}
 }
 body[data-tab] [data-tab]{display:none}
 body[data-tab=weather] [data-tab=weather],body[data-tab=sky] [data-tab=sky],body[data-tab=home] [data-tab=home],body[data-tab=astro] [data-tab=astro],body[data-tab=moon] [data-tab=moon]{display:block}
-.pl{font-size:15px;opacity:.85;margin-top:8px}
-.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.brand{font-weight:800;font-size:20px;margin-right:auto}
-.srch{position:relative;flex:1 1 260px;max-width:420px}
-.srch input{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:0;padding:0 14px;color:#122230;background:#fff}
-#hits{position:absolute;z-index:5;left:0;right:0;top:48px;background:#fff;color:#122230;border-radius:10px;box-shadow:0 8px 24px #0004;overflow:hidden}
+.pl{display:flex;align-items:center;gap:5px;font-size:14px;opacity:.85;margin:6px 0 2px}.pl svg{width:14px;height:14px;flex:none;fill:currentColor;opacity:.8}
+.top{display:flex;gap:8px;align-items:center}
+.brand{flex:none;display:flex;align-items:center;gap:6px;font-weight:800;font-size:20px;letter-spacing:-.01em;margin-right:auto;white-space:nowrap}.brand svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}
+.srch{position:relative;flex:1 1 auto;min-width:0;max-width:320px}.srch>svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:#6b7a88;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.srch input{width:100%;min-height:40px;height:40px;font-size:16px;border-radius:20px;border:0;padding:0 12px 0 34px;color:#122230;background:#fff}
+#hits{position:absolute;z-index:5;left:0;right:0;top:46px;min-width:240px;background:#fff;color:#122230;border-radius:10px;box-shadow:0 8px 24px #0004;overflow:hidden}
 #hits button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;color:#122230}
 #hits button:hover{background:#eef3f7}
 header button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
+header .ib{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
+header .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
 .now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px;align-items:end}
 .place{font-size:15px;opacity:.85}
 .temp{font-size:88px;font-weight:800;line-height:1}
@@ -72,12 +75,12 @@ header button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="brand">Skycast</div>
-      <div class="srch"><input id="q" type="search" placeholder="Search a town or city" autocomplete="off" aria-label="Search location"><div id="hits" hidden></div></div>
-      <button id="geo">Use my location</button>
-      <button id="units">°C</button>
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>QCast</div>
+      <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search location"><div id="hits" hidden></div></div>
+      <button id="geo" class="ib" aria-label="Use my location" title="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg></button>
+      <button id="units" class="ib">°C</button>
     </div>
-    <div class="pl" id="place">Loading…</div>
+    <div class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/></svg><span id="place">Loading…</span></div>
   </div>
 </header>
 <div class="tabbar"><nav class="wrap tabs" role="tablist" aria-label="Sections">
@@ -895,14 +898,14 @@ function renderAlog(){
   const cell=(k,i,x='')=>`<div class="lc"><span class="lk">${k}</span><span class="lv" ${i==null?'':`style="color:${SEE[i][2]}"`}>${i==null?'<span class="mute">–</span>':SR[i]}</span>${x?`<span class="lx">${x}</span>`:''}</div>`;
   const pct=s=>s?s.exact+'%':'–';
   const Cc=C.filter(o=>o.pred?.clear!=null),cAvg=Cc.length?Math.round(Cc.reduce((a,o)=>a+o.pred.clear,0)/Cc.length):null,cMiss=Cc.filter(o=>o.pred.clear>=45).length;
-  const cloudTxt=C.length?`${C.length} night${C.length>1?'s':''} logged as cloudy or misty`+(cAvg!=null?`: Skycast had given ${cAvg}% chance of clear sky on average${cMiss?`, and forecast mostly clear on ${cMiss}`:''}.`:'.'):'';
-  const trend=[me&&me.n>=5?`Skycast: ${lean(me).toLowerCase()}.`:'',t7&&t7.n>=5?`7Timer: ${lean(t7).toLowerCase()}.`:'',].filter(Boolean).join(' ')||(L.length<5?`Rate the seeing on ${5-L.length} more night${5-L.length>1?'s':''} to see which forecast runs high or low.`:'');
+  const cloudTxt=C.length?`${C.length} night${C.length>1?'s':''} logged as cloudy or misty`+(cAvg!=null?`: QCast had given ${cAvg}% chance of clear sky on average${cMiss?`, and forecast mostly clear on ${cMiss}`:''}.`:'.'):'';
+  const trend=[me&&me.n>=5?`QCast: ${lean(me).toLowerCase()}.`:'',t7&&t7.n>=5?`7Timer: ${lean(t7).toLowerCase()}.`:'',].filter(Boolean).join(' ')||(L.length<5?`Rate the seeing on ${5-L.length} more night${5-L.length>1?'s':''} to see which forecast runs high or low.`:'');
   $('#alog').innerHTML=`<div class="card">
-    <div class="lsum"><div><b>${L.length}</b><span>seeing ratings${C.length?`<br>+${C.length} cloudy or misty`:''}</span></div><div><b>${pct(me)}</b><span>Skycast right${me?`<br>${me.near}% within&nbsp;1`:''}</span></div><div><b>${pct(t7)}</b><span>7Timer right${t7?`<br>${t7.near}% within&nbsp;1`:'<br>no data yet'}</span></div></div>
+    <div class="lsum"><div><b>${L.length}</b><span>seeing ratings${C.length?`<br>+${C.length} cloudy or misty`:''}</span></div><div><b>${pct(me)}</b><span>QCast right${me?`<br>${me.near}% within&nbsp;1`:''}</span></div><div><b>${pct(t7)}</b><span>7Timer right${t7?`<br>${t7.near}% within&nbsp;1`:'<br>no data yet'}</span></div></div>
     ${trend||cloudTxt?`<p class="ltrend">${esc([trend,cloudTxt].filter(Boolean).join(' '))}</p>`:''}
     <ul class="lrows" style="--c:3">${A.slice(0,30).map(o=>`<li><div class="ld"><b>${fdd(o)[0]}</b><span>${fdd(o)[1]}<br>${esc(o.place)}</span></div>${o.sky
       ?`<div class="lc"><span class="lk">Forecast</span><span class="lv">${o.pred?.clear!=null?o.pred.clear+'%':'–'}</span><span class="lx">chance clear</span></div><div class="lc"><span class="lk">7Timer</span><span class="lv"><span class="mute">–</span></span></div><div class="lc"><span class="lk">You</span><span class="lv" style="color:var(--mute)">${SKY[o.sky]}</span></div>`
-      :`${cell('Skycast',o.pred?.cls,o.pred?.see!=null?'~'+o.pred.see.toFixed(1)+'″':'')}${cell('7Timer',o.pred?.t7cls)}${cell('You',o.rating)}`}</li>`).join('')}</ul>
+      :`${cell('QCast',o.pred?.cls,o.pred?.see!=null?'~'+o.pred.see.toFixed(1)+'″':'')}${cell('7Timer',o.pred?.t7cls)}${cell('You',o.rating)}`}</li>`).join('')}</ul>
     ${A.length>30?`<p class="mute">Showing the latest 30 of ${A.length}. Export includes them all.</p>`:''}
     <div class="lacts"><button id="aexp">Export</button><button id="acopy">Copy</button><button id="aclr" class="ghost">Clear</button></div><p class="mute" id="amsg" aria-live="polite" style="margin:8px 0 0"></p></div>`;
 }
@@ -1037,7 +1040,7 @@ function renderAll(){
 $('#nights').addEventListener('click',e=>{const b=e.target.closest('button[data-arate]');if(b)return rateSeeing(b.dataset.arate,+b.dataset.v);const c=e.target.closest('button[data-asky]');if(c)rateSeeing(c.dataset.asky,c.dataset.v)});
 let aclrArmed=false;
 $('#alog').addEventListener('click',async e=>{const id=e.target.id,msg=$('#amsg');
-  if(id==='aexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([acsv()],{type:'text/csv'}));a.download='skycast-seeing-log.csv';document.body.appendChild(a);a.click();a.remove()}
+  if(id==='aexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([acsv()],{type:'text/csv'}));a.download='qcast-seeing-log.csv';document.body.appendChild(a);a.click();a.remove()}
   if(id==='acopy'){try{await navigator.clipboard.writeText(acsv());msg.textContent='Copied. Paste it into a note or email to keep a copy.'}catch{msg.textContent='Copy was blocked by the browser. Try Export instead.'}}
   if(id==='aclr'){if(!aclrArmed){aclrArmed=true;e.target.textContent='Tap again to clear';setTimeout(()=>{aclrArmed=false;const b=$('#aclr');if(b)b.textContent='Clear'},4000);return}
     for(const k in alog)if(logged(alog[k]))delete alog[k];store.set('alog',alog);aclrArmed=false;renderAstro()}});
@@ -1198,7 +1201,7 @@ const wmap=new SkyMap('r','map',{
     this.setBase(mapMode==='cloud'?'sat':'map');$('#rleg').innerHTML=legend(mapMode)+(mapMode==='wind'?`<span>km/h, arrows show where it's blowing</span>`:'');
     const me=radarSrc==='me',md=wSrc==='model';
     const fcTxt=md?'forecast by the ICON-EU model (<a href="https://www.dwd.de/">DWD</a>, about 7 km detail)':'forecast by the weather models, on a grid about 50 km apart';
-    $('#rnote').innerHTML=mapMode==='rain'?(me?'Up to now: real radar from Met Éireann\'s Dublin and Shannon radars, every 5 minutes for the last 2 hours. Data <a href="https://www.met.ie/">Met Éireann</a> (CC BY 4.0), processed by Skycast. ':radarSrc==='rv'?'Up to now: real radar from the last 2 hours (<a href="https://www.rainviewer.com/">Weather data by RainViewer</a>). ':'')+`After now: rain ${fcTxt}, hour by hour for the next 12 hours.`
+    $('#rnote').innerHTML=mapMode==='rain'?(me?'Up to now: real radar from Met Éireann\'s Dublin and Shannon radars, every 5 minutes for the last 2 hours. Data <a href="https://www.met.ie/">Met Éireann</a> (CC BY 4.0), processed by QCast. ':radarSrc==='rv'?'Up to now: real radar from the last 2 hours (<a href="https://www.rainviewer.com/">Weather data by RainViewer</a>). ':'')+`After now: rain ${fcTxt}, hour by hour for the next 12 hours.`
       :mapMode==='cloud'?`Up to now: hourly infrared satellite images from Meteosat (<a href="https://www.eumetsat.int/">EUMETSAT</a>), with cloud shown in white, day and night. Very low cloud and fog can be faint in infrared. After now: total cloud ${fcTxt}, for the next 12 hours.`
       :`Average wind ${fcTxt}, for the next 12 hours (colours in km/h).`+(md&&wIx?.pts?` Zoom in to see numbers: the strongest gust forecast in each hour (${wu()}). Tap anywhere on the map for the gusts and average wind there.`:` Gusts are stronger; see the hourly forecast for gusts at your location.`);
     const a=this.map.attributionControl;for(const x of ['<a href="https://www.rainviewer.com/">RainViewer</a>','<a href="https://www.met.ie/">Met Éireann</a>','<a href="https://open-meteo.com/">Open-Meteo</a>','<a href="https://www.dwd.de/">DWD</a>'])a.removeAttribution(x);
@@ -1496,7 +1499,7 @@ $('#srcs').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)ret
 $('#skycards').addEventListener('click',e=>{const b=e.target.closest('button[data-rate]');if(b)rate(b.dataset.rate,+b.dataset.v)});
 let clrArmed=false;
 $('#log').addEventListener('click',async e=>{const id=e.target.id,msg=$('#lmsg');
-  if(id==='lexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='skycast-sky-log.csv';document.body.appendChild(a);a.click();a.remove()}
+  if(id==='lexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='qcast-sky-log.csv';document.body.appendChild(a);a.click();a.remove()}
   if(id==='lcopy'){try{await navigator.clipboard.writeText(csv());msg.textContent='Copied. Paste it into a note or email to keep a copy.'}catch{msg.textContent='Copy was blocked by the browser. Try Export instead.'}}
   if(id==='lclr'){if(!clrArmed){clrArmed=true;e.target.textContent='Tap again to clear';setTimeout(()=>{clrArmed=false;const b=$('#lclr');if(b)b.textContent='Clear'},4000);return}
     for(const k in log)if(log[k].rating!=null)delete log[k];store.set('log',log);clrArmed=false;renderSky()}});
@@ -1513,9 +1516,9 @@ $('#hits').addEventListener('click',e=>{const b=e.target.closest('button[data-i]
   place={name:r.name,sub:[r.admin1,r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude};store.set('place',place);$('#hits').hidden=true;$('#q').value='';load()});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#hits').hidden=true});
 $('#geo').addEventListener('click',()=>{if(!navigator.geolocation){alert('Location is not available in this browser.');return}
-  $('#geo').textContent='Locating…';
-  navigator.geolocation.getCurrentPosition(p=>{place={name:'Your location',sub:p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2),lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};store.set('place',place);$('#geo').textContent='Use my location';load()},
-    ()=>{$('#geo').textContent='Use my location';alert('Could not get your location.')},{timeout:10000})});
+  $('#geo').classList.add('busy');
+  navigator.geolocation.getCurrentPosition(p=>{place={name:'Your location',sub:p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2),lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};store.set('place',place);$('#geo').classList.remove('busy');load()},
+    ()=>{$('#geo').classList.remove('busy');alert('Could not get your location.')},{timeout:10000})});
 setInterval(()=>{if(results.some(r=>r.state==='ok'))renderAll()},5*60e3);
 load();
 }
