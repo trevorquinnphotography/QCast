@@ -1,0 +1,39 @@
+name: Irish tide predictions
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["radar/make_tides.py", ".github/workflows/tides.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tides
+  cancel-in-progress: false
+
+jobs:
+  tides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: radar
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.32.3
+      - run: python radar/make_tides.py out
+      - name: Publish to the tide-data branch
+        run: |
+          cd out
+          git init -q -b tide-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Tide predictions $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tide-data
