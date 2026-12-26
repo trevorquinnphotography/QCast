@@ -233,7 +233,7 @@ def main():
     index = {"v": 3, "run": run_id, "generated": int(time.time()), "bounds": [[SOUTH, WEST], [NORTH, EAST]],
              "pts": {"n": NORTH, "w": WEST, "step": PSTEP, "rows": int(plat.shape[0]), "cols": int(plat.shape[1])},
              "frames": frames,
-             "credit": "Forecast: Deutscher Wetterdienst (DWD) ICON-EU open data (CC BY 4.0), rendered by Skycast"}
+             "credit": "Forecast: Deutscher Wetterdienst (DWD) ICON-EU open data (CC BY 4.0), rendered by QCast"}
     json.dump(index, open(os.path.join(tmpdir, "index.json"), "w"), separators=(",", ":"))
     shutil.rmtree(os.path.join(OUT, "model"), ignore_errors=True)
     os.rename(tmpdir, os.path.join(OUT, "model"))

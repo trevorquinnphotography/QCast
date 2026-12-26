@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn Met Éireann's open radar scans into map images for Skycast.
+"""Turn Met Éireann's open radar scans into map images for QCast.
 
 Every run:
   1. lists https://opendata2.met.ie/radar/latest/ for the Shannon (PAGZ40) and
@@ -220,7 +220,7 @@ def main():
         "generated": now,
         "bounds": [[SOUTH, WEST], [NORTH, EAST]],
         "frames": [keep[t] for t in sorted(keep)],
-        "credit": "Radar: Met Éireann (CC BY 4.0), lowest-elevation reflectivity from Dublin and Shannon, merged by Skycast",
+        "credit": "Radar: Met Éireann (CC BY 4.0), lowest-elevation reflectivity from Dublin and Shannon, merged by QCast",
     }
     json.dump(index, open(idx_path, "w"), separators=(",", ":"))
     print(f"made {made} new frame(s); {len(keep)} kept")

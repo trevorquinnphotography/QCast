@@ -910,7 +910,7 @@ function renderAlog(){
     <div class="lacts"><button id="aexp">Export</button><button id="acopy">Copy</button><button id="aclr" class="ghost">Clear</button></div><p class="mute" id="amsg" aria-live="polite" style="margin:8px 0 0"></p></div>`;
 }
 function acsv(){
-  const cols=['night_of','place','lat','lon','dark_start_utc','dark_end_utc','skycast_seeing_arcsec','skycast_seeing','7timer_seeing_1to8','7timer_seeing','transparency_score','7timer_transparency_1to8','jet_stream_kmh','water_vapour_kg_m2','aerosol_aod','clear_chance_pct','your_seeing','your_sky','rated_without_saved_forecast'];
+  const cols=['night_of','place','lat','lon','dark_start_utc','dark_end_utc','qcast_seeing_arcsec','qcast_seeing','7timer_seeing_1to8','7timer_seeing','transparency_score','7timer_transparency_1to8','jet_stream_kmh','water_vapour_kg_m2','aerosol_aod','clear_chance_pct','your_seeing','your_sky','rated_without_saved_forecast'];
   const q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
   const iso=u=>u?new Date(u*1000).toISOString().slice(0,16):'';
   return [cols.join(',')].concat(Object.values(alog).filter(logged).sort((a,b)=>a.start-b.start).map(o=>{const p=o.pred||{};
@@ -1047,7 +1047,10 @@ $('#alog').addEventListener('click',async e=>{const id=e.target.id,msg=$('#amsg'
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button.day');if(!b)return;openDay=openDay===b.dataset.day?null:b.dataset.day;renderDays();if(openDay)b.isConnected||document.querySelector(`button.day[data-day="${openDay}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'})});
 
 /* ---------- maps: radar + model grids (rain, cloud, wind) ---------- */
-const ME_RADAR='https://raw.githubusercontent.com/trevorquinnphotography/Skycast/radar-data/';
+/* the project's data branches: name taken from the web address, so it works before and after a rename */
+const REPO=location.hostname.endsWith('github.io')&&location.pathname.split('/')[1]||'QCast';
+const RAW='https://raw.githubusercontent.com/trevorquinnphotography/'+REPO+'/';
+const ME_RADAR=RAW+'radar-data/';
 const GRID={rows:11,cols:15,dLa:2.6,dLo:4.2},G={k:'',p:null,d:null};
 const rainCol=mm=>mm<0.1?null:mm<0.5?[158,202,225,.55]:mm<1?[107,174,214,.65]:mm<2?[66,146,198,.72]:mm<4?[33,113,181,.78]:mm<8?[8,81,156,.82]:[84,39,143,.85];
 const cloudCol=c=>{if(!(c>=15))return null;const f=(c-15)/85,g=Math.round(250-f*85);return [g,g,Math.min(255,g+8),.28+.62*f]};
@@ -1144,7 +1147,7 @@ async function radarPast(){
     return (j.radar?.past||[]).map(f=>({t:f.time,kind:'obs',badge:'Radar',op:.8,make:()=>L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{maxNativeZoom:7,maxZoom:10,zIndex:5})}))}catch{radarSrc='';return []}
 }
 /* Sharp forecast images (DWD ICON-EU, ~7 km) for Ireland and Britain, made by the GitHub job */
-const MODEL='https://raw.githubusercontent.com/trevorquinnphotography/Skycast/model-data/';
+const MODEL=RAW+'model-data/';
 const MD={k:'',p:null};
 async function modelData(){
   const k=Math.floor(Date.now()/600e3);
@@ -1356,7 +1359,7 @@ $('#mgps').addEventListener('click',()=>{if(!navigator.geolocation){alert('Locat
   navigator.geolocation.getCurrentPosition(p=>{b.textContent='Use my location as spot';setSpot({lat:p.coords.latitude,lng:p.coords.longitude});if(mmap)mmap.setView([mspot.lat,mspot.lon],Math.max(mmap.getZoom(),13))},
     ()=>{b.textContent='Use my location as spot';alert('Could not get your location.')},{timeout:10000,enableHighAccuracy:true})});
 /* ---------- tides: Marine Institute stations in Ireland, Open-Meteo marine model elsewhere ---------- */
-const TIDES='https://raw.githubusercontent.com/trevorquinnphotography/Skycast/tide-data/tides/ie.json';
+const TIDES=RAW+'tide-data/tides/ie.json';
 let TIDE=null,TK='';
 function ensureTides(){const lat=+place.lat,lon=+place.lon,k=lat.toFixed(3)+','+lon.toFixed(3)+'|'+Math.floor(Date.now()/3600e3);if(TK===k)return;TK=k;
   (async()=>{

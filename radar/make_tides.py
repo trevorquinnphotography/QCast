@@ -14,7 +14,7 @@ BASE = "https://erddap.marine.ie/erddap/tabledap/IMI_TidePrediction_HighLow.json
 def get(query):
     for attempt in range(4):
         try:
-            r = requests.get(BASE + "?" + query, timeout=(20, 180), headers={"User-Agent": "Skycast tide job (github.com/trevorquinnphotography/Skycast)"})
+            r = requests.get(BASE + "?" + query, timeout=(20, 180), headers={"User-Agent": "QCast tide job (github.com/trevorquinnphotography/QCast)"})
             r.raise_for_status()
             t = r.json()["table"]
             cols = t["columnNames"]

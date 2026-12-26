@@ -52,9 +52,9 @@ jobs:
             ( cd out
               rm -rf .git
               git init -q -b radar-data
-              git config user.name "skycast-radar"
-              git config user.email "skycast-radar@users.noreply.github.com"
-              printf 'Radar images made from Met Éireann open data (CC BY 4.0). Copyright Met Éireann. Source www.met.ie. Lowest-elevation reflectivity from the Dublin and Shannon radars, merged and recoloured by Skycast.\n' > README.md
+              git config user.name "qcast-radar"
+              git config user.email "qcast-radar@users.noreply.github.com"
+              printf 'Radar images made from Met Éireann open data (CC BY 4.0). Copyright Met Éireann. Source www.met.ie. Lowest-elevation reflectivity from the Dublin and Shannon radars, merged and recoloured by QCast.\n' > README.md
               git add -A
               git commit -q -m "Radar $(date -u +%Y-%m-%dT%H:%MZ)"
               git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" radar-data )

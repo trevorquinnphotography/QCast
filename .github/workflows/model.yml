@@ -53,9 +53,9 @@ jobs:
           cd out
           [ -f model/index.json ] || { echo "nothing to publish"; exit 0; }
           git init -q -b model-data
-          git config user.name "skycast-model"
-          git config user.email "skycast-model@users.noreply.github.com"
-          printf 'Forecast map images made from Deutscher Wetterdienst (DWD) ICON-EU open data (CC BY 4.0). Source: DWD. Rendered by Skycast.\n' > README.md
+          git config user.name "qcast-model"
+          git config user.email "qcast-model@users.noreply.github.com"
+          printf 'Forecast map images made from Deutscher Wetterdienst (DWD) ICON-EU open data (CC BY 4.0). Source: DWD. Rendered by QCast.\n' > README.md
           git add -A
           git commit -q -m "ICON-EU $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" model-data
