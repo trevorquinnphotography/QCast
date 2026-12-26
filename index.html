@@ -141,6 +141,7 @@ header button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
   <p class="mute" style="margin-top:-6px">How likely the clouds are to light up, judged from cloud at each height, low cloud on the horizon toward the sun, and rain. Each forecast model is scored on its own, and the range shows how much they agree.</p>
   <div class="sky" id="skycards"></div>
   <div class="week" id="week"></div>
+  <div id="tides"></div>
 </section>
 
 <style>
@@ -300,6 +301,20 @@ a.hc:active,a.htile:active{transform:scale(.985)}
 .hnl i{display:block;height:4px;border-radius:2px;background:var(--line);margin:6px 6px 0;position:relative;overflow:hidden}
 .hnl i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--good)}
 @media(max-width:420px){.hhead{font-size:23px}.htile b{font-size:17px}.hnl{grid-template-columns:repeat(6,minmax(0,1fr))}.hnl span{font-size:12px}}
+
+/* tides */
+.tsvg{display:block;width:100%;height:auto;margin:8px 0 6px}
+
+.tfill{fill:color-mix(in srgb,#3f80c9 22%,transparent)}.tline{fill:none;stroke:#3f80c9;stroke-width:2}
+.tnight{fill:color-mix(in srgb,var(--ink) 6%,transparent)}.tnow{stroke:var(--acc);stroke-width:2}
+.tdot{fill:#3f80c9}.tlab{font:700 10px system-ui,sans-serif;fill:var(--ink)}.tax{font:600 9px system-ui,sans-serif;fill:var(--mute)}
+.tcard{padding:14px}
+.tdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.tdays div{display:flex;flex-direction:column;gap:3px;font-size:14px}.tdays em{font-style:normal;font-weight:700}.tdays .th{color:#3f80c9}.tdays .tl{color:var(--mute)}.tdays small{color:var(--mute)}
+.tsun{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tsun div{font-size:14px;line-height:1.35}.tsun b{display:block}
+.tcred{font-size:12.5px;margin:10px 0 0}
+@media(max-width:520px){.tdays{grid-template-columns:1fr 1fr}.tsun{grid-template-columns:1fr}}
 /* moon tab */
 .mnow{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
 .mnow .mico{width:80px;height:80px;border-radius:50%;background:#0b1118;box-shadow:0 0 0 6px #0b1118}
@@ -430,7 +445,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute)}
   <div class="mleg"><span><i style="border-color:#ff8a3d"></i>Moonrise direction</span><span><i style="border-color:#4fc3f7"></i>Moonset direction</span><span><i style="border-color:#7c4dff;border-top-style:dashed"></i>Line to subject</span></div>
   <div id="mplan"></div>
 </section>
-<footer class="wrap">Forecast data from <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://www.dwd.de/">DWD</a> ICON-EU open data (models from ECMWF, UK Met Office, DMI, DWD, Météo-France and NOAA; Environment Canada and JMA are added outside Europe) and <a href="https://api.met.no/">MET Norway</a>. Irish forecasts and warnings include data from <a href="https://www.met.ie/">Met Éireann</a> (CC BY 4.0). Sun and moon times by <a href="https://github.com/mourner/suncalc">SunCalc</a>. Moon images from NASA's <a href="https://svs.gsfc.nasa.gov/4720">Scientific Visualization Studio</a> (LRO colour map). Consensus is the median of the sources you keep switched on.</footer>
+<footer class="wrap">Forecast data from <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://www.dwd.de/">DWD</a> ICON-EU open data (models from ECMWF, UK Met Office, DMI, DWD, Météo-France and NOAA; Environment Canada and JMA are added outside Europe) and <a href="https://api.met.no/">MET Norway</a>. Irish forecasts and warnings include data from <a href="https://www.met.ie/">Met Éireann</a> (CC BY 4.0). Sun and moon times by <a href="https://github.com/mourner/suncalc">SunCalc</a>. Tide predictions for Ireland from the <a href="https://www.marine.ie/">Marine Institute</a> (CC BY 4.0). Moon images from NASA's <a href="https://svs.gsfc.nasa.gov/4720">Scientific Visualization Studio</a> (LRO colour map). Consensus is the median of the sources you keep switched on.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="suncalc.js"></script>
@@ -1016,7 +1031,7 @@ function renderSources(hs,i){
 function renderAll(){
   $('#units').textContent=imperial?'°F':'°C';
   const hs=hourly(),i=renderNow(hs);
-  renderSky();renderAstro();renderMoon();renderHome();renderStrip(hs,i);renderDays();drawChart();renderSources(hs,i);
+  renderSky();renderTides();renderAstro();renderMoon();renderHome();renderStrip(hs,i);renderDays();drawChart();renderSources(hs,i);
 }
 
 $('#nights').addEventListener('click',e=>{const b=e.target.closest('button[data-arate]');if(b)return rateSeeing(b.dataset.arate,+b.dataset.v);const c=e.target.closest('button[data-asky]');if(c)rateSeeing(c.dataset.asky,c.dataset.v)});
@@ -1337,6 +1352,46 @@ $('#mclr').addEventListener('click',()=>{msubj=null;store.set('msubj',null);if(m
 $('#mgps').addEventListener('click',()=>{if(!navigator.geolocation){alert('Location is not available in this browser.');return}const b=$('#mgps');b.textContent='Locating…';
   navigator.geolocation.getCurrentPosition(p=>{b.textContent='Use my location as spot';setSpot({lat:p.coords.latitude,lng:p.coords.longitude});if(mmap)mmap.setView([mspot.lat,mspot.lon],Math.max(mmap.getZoom(),13))},
     ()=>{b.textContent='Use my location as spot';alert('Could not get your location.')},{timeout:10000,enableHighAccuracy:true})});
+/* ---------- tides: Marine Institute stations in Ireland, Open-Meteo marine model elsewhere ---------- */
+const TIDES='https://raw.githubusercontent.com/trevorquinnphotography/Skycast/tide-data/tides/ie.json';
+let TIDE=null,TK='';
+function ensureTides(){const lat=+place.lat,lon=+place.lon,k=lat.toFixed(3)+','+lon.toFixed(3)+'|'+Math.floor(Date.now()/3600e3);if(TK===k)return;TK=k;
+  (async()=>{
+    try{const j=await getJSON(TIDES+'?h='+Math.floor(Date.now()/3600e3));let b=null;
+      for(const s of j.stations){const d=gcDist({lat,lon},s);if(s.ev.length&&(!b||d<b.d))b={...s,d}}
+      if(b&&b.d<35000&&b.ev.some(e=>e[0]>Date.now()/1000+30*3600))return {src:'mi',name:b.name,d:b.d,ev:b.ev.filter(e=>e[2]!=null).map(([t,k,h])=>({t,k,h}))}}catch{}
+    try{const j=await getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&past_days=1&forecast_days=8&timezone=GMT&timeformat=unixtime&cell_selection=sea`);
+      const d=gcDist({lat,lon},{lat:j.latitude,lon:j.longitude});if(d>25000)return null;
+      const T=j.hourly.time,H=j.hourly.sea_level_height_msl,ev=[];
+      for(let i=1;i<H.length-1;i++){const a=H[i-1],b=H[i],c=H[i+1];if(a==null||b==null||c==null)continue;
+        if((b>a&&b>=c)||(b<a&&b<=c)){const den=a-2*b+c,o=den?0.5*(a-c)/den:0;ev.push({t:Math.round(T[i]+o*3600),k:b>a?'H':'L',h:+(b-0.25*(a-c)*o).toFixed(2)})}}
+      if(ev.length<4)return null;return {src:'om',name:'Coast near '+place.name,d,ev}}catch{}
+    return null})().then(t=>{if(TK!==k)return;TIDE=t;renderHome();renderTides()})}
+/* height between two turning points follows a cosine */
+function tideAt(T,u){const e=T.ev;for(let i=0;i<e.length-1;i++)if(e[i].t<=u&&u<e[i+1].t){const f=(u-e[i].t)/(e[i+1].t-e[i].t);return {h:e[i].h+(e[i+1].h-e[i].h)*(1-Math.cos(Math.PI*f))/2,rising:e[i+1].h>e[i].h,next:e[i+1],prev:e[i]}}return null}
+const tm=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' m';
+const tState=(T,u)=>{const x=tideAt(T,u);if(!x)return '';const left=x.next.t-u;return `${x.rising?'rising':'falling'}, ${tm(x.h)}, ${left<3600?Math.round(left/60)+' min':hm(left).replace(':','h ')+'m'} to ${x.next.k==='H'?'high':'low'}`};
+function tideSvg(T,u0,u1,W=360,Hh=110){const lat=+place.lat,lon=+place.lon,ev=T.ev.filter(e=>e.t>u0-86400&&e.t<u1+86400);if(ev.length<2)return '';
+  const hs=ev.map(e=>e.h),mn=Math.min(...hs),mx=Math.max(...hs),pad=(mx-mn)*0.12||0.2,top=16,bot=Hh-18;
+  const X=u=>(u-u0)/(u1-u0)*W,Y=h=>bot-(h-mn+pad)/(mx-mn+2*pad)*(bot-top);let d='',sh='',now=nowU();
+  for(let u=u0;u<=u1;u+=600){const x=tideAt(T,u);if(!x)continue;d+=(d?'L':'M')+X(u).toFixed(1)+','+Y(x.h).toFixed(1)}
+  let ns=null;for(let u=u0;u<=u1+600;u+=600){const dkn=u<=u1&&sunAlt(u,lat,lon)<-0.833;if(dkn&&ns==null)ns=u;if(!dkn&&ns!=null){sh+=`<rect x="${X(ns).toFixed(1)}" y="0" width="${(X(Math.min(u,u1))-X(ns)).toFixed(1)}" height="${Hh-14}" class="tnight"/>`;ns=null}}
+  const lab=ev.filter(e=>e.t>u0+1200&&e.t<u1-1200).map(e=>{const x=X(e.t),y=Y(e.h),hi=e.k==='H';return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="tdot"/><text x="${x.toFixed(1)}" y="${(hi?y-6:y+13).toFixed(1)}" text-anchor="middle" class="tlab">${hhmm(e.t)}</text>`}).join('');
+  const hours=[];for(let u=Math.ceil((u0+tz)/21600)*21600-tz;u<u1;u+=21600)hours.push(`<text x="${X(u).toFixed(1)}" y="${Hh-3}" text-anchor="middle" class="tax">${hhmm(u).slice(0,2)}</text>`);
+  const nw=now>u0&&now<u1?`<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="4" y2="${Hh-14}" class="tnow"/>`:'';
+  return `<svg class="tsvg" viewBox="0 0 ${W} ${Hh}" aria-hidden="true">${sh}<path d="${d}L${W},${Hh-14}L0,${Hh-14}Z" class="tfill"/><path d="${d}" class="tline"/>${nw}${lab}${hours.join('')}</svg>`}
+function tideCredit(T){return T.src==='mi'?`Predictions for ${esc(T.name)} (${fDist(T.d)} away) from the <a href="https://www.marine.ie/">Marine Institute</a> (CC BY 4.0). Heights are relative to Ordnance Datum Malin, roughly mean sea level.`
+  :`Estimated from the Open-Meteo marine model for the sea ${fDist(T.d)} from ${esc(place.name)}, so times can be out by up to an hour. Heights are relative to mean sea level.`}
+function renderTides(){const el=$('#tides');if(!el)return;ensureTides();const T=TIDE;
+  if(!T){el.innerHTML='';return}
+  const now=nowU(),lat=+place.lat,lon=+place.lon,d0=dayStart(now),days=[0,1,2].map(i=>d0+i*86400);
+  const sets=sunCross(lat,lon,now,now+3*86400,-0.833,-1),rises=sunCross(lat,lon,now,now+3*86400,-0.833,1);
+  const evs=[...sets.map(u=>({u,n:'Sunset'})),...rises.map(u=>({u,n:'Sunrise'}))].sort((a,b)=>a.u-b.u).slice(0,4);
+  el.innerHTML=`<h2>Tides</h2><div class="card tcard"><div class="hrow"><b>${esc(T.name)}</b><span class="mute">${tState(T,now)?'Now '+tState(T,now):''}</span></div>
+    ${tideSvg(T,now-3*3600,now+45*3600,400,140)}
+    <div class="tdays">${days.map(ds=>{const e=T.ev.filter(x=>x.t>=ds&&x.t<ds+86400);return e.length?`<div><b>${ds===d0?'Today':ds===d0+86400?'Tomorrow':fDate(ds,{weekday:'long'})}</b>${e.map(x=>`<span class="${x.t<now?'mute':''}"><em class="${x.k==='H'?'th':'tl'}">${x.k==='H'?'High':'Low'}</em> ${hhmm(x.t)} <small>${tm(x.h)}</small></span>`).join('')}</div>`:''}).join('')}</div>
+    ${evs.length?`<div class="tsun">${evs.map(x=>`<div><b>${x.n} ${hhmm(x.u)}</b><span class="mute">${dk(x.u)===dk(now)?'today':dk(x.u)===dk(now+86400)?'tomorrow':fDate(x.u,{weekday:'short'})}: tide ${tState(T,x.u)}</span></div>`).join('')}</div>`:''}
+    <p class="mute tcred">${tideCredit(T)}</p></div>`}
 /* ---------- home: one-glance overview ---------- */
 const nowU=()=>Math.floor(Date.now()/1000);
 /* times the sun crosses an altitude (deg) between u0 and u1; dir +1 rising, -1 setting */
@@ -1366,7 +1421,7 @@ const NIC={nclear:'<path d="M16.5 14.5A6.5 6.5 0 1 1 10 6a5.2 5.2 0 0 0 6.5 8.5z
   npartly:'<path d="M12.6 7.6A4 4 0 1 1 7.4 3a3.2 3.2 0 0 0 5.2 4.6z"/>'+CL};
 const nicon=c=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(NIC[c]||IC[c]||IC.cloudy)+'</svg>';
 function renderHome(){
-  const el=$('#home');if(!el||!window.SunCalc)return;
+  const el=$('#home');if(!el||!window.SunCalc)return;ensureTides();
   const lat=+place.lat,lon=+place.lon,now=nowU(),hs=hourly(),ses=lightSession(lat,lon);
   /* sun and light */
   const nextSet=sunCross(lat,lon,now,now+2*86400,-0.833,-1)[0],nextRise=sunCross(lat,lon,now,now+2*86400,-0.833,1)[0];
@@ -1421,6 +1476,7 @@ function renderHome(){
   ${strip.length?card('#weather','hcloud',`<div class="hrow"><span class="hl">Cloud cover</span>${clr?`<b>${clr.cc<30?'Clearest':'Least cloud'} around ${hhmm(clr.u)}</b>`:''}</div>
     <div class="hstrip">${strip.map(h=>`<div><span>${hhmm(h.u).slice(0,2)}</span>${cic(h)}<b>${ok(h.cc)?Math.round(h.cc)+'%':'–'}</b></div>`).join('')}</div>
     ${h0?`<div class="hwind">${arrow(h0.wd)}<span>Now ${W(h0.w)} ${wu()} ${compass(h0.wd)}, gusts ${W(h0.gu)}${tri?` · ${tri}`:''}</span></div>`:''}`):''}
+  ${TIDE?card('#sky','htide',`<div class="hrow"><span class="hl">Tides · ${esc(TIDE.name)}</span>${(()=>{const x=tideAt(TIDE,now);return x?`<b>${x.next.k==='H'?'High':'Low'} ${hhmm(x.next.t)}</b>`:''})()}</div>${tideSvg(TIDE,now-3*3600,now+21*3600,360,96)}<span class="hsub">Now ${tState(TIDE,now)}${ses?` · at ${ev} ${hhmm(ses.u)}: ${(tideAt(TIDE,ses.u)||{}).rising?'rising':'falling'}, ${tideAt(TIDE,ses.u)?tm(tideAt(TIDE,ses.u).h):''}`:''}</span>`):''}
   ${nlist.length?card('#astro','hnights',`<span class="hl">Next nights</span><div class="hnl">${nlist.map((o,i)=>`<div class="${o===best&&o.s>=40?'best':''}"><span>${nname(o.n,i)}</span>${nicon(o.s==null?'cloudy':o.s>=50?'nclear':o.s>=25?'npartly':'cloudy')}<b>${o.s==null?'–':o.s+'%'}</b><i style="--w:${o.s??0}%"></i></div>`).join('')}</div>`):''}`;
   paintMoons(el)}
 /* ---------- tabs ---------- */

@@ -14,7 +14,7 @@ BASE = "https://erddap.marine.ie/erddap/tabledap/IMI_TidePrediction_HighLow.json
 def get(query):
     for attempt in range(4):
         try:
-            r = requests.get(BASE + "?" + query, timeout=120, headers={"User-Agent": "Skycast tide job (github.com/trevorquinnphotography/Skycast)"})
+            r = requests.get(BASE + "?" + query, timeout=(20, 180), headers={"User-Agent": "Skycast tide job (github.com/trevorquinnphotography/Skycast)"})
             r.raise_for_status()
             t = r.json()["table"]
             cols = t["columnNames"]
@@ -22,12 +22,16 @@ def get(query):
         except Exception as e:
             print("  retry", attempt + 1, e)
             time.sleep(10 * (attempt + 1))
-    raise SystemExit("Marine Institute ERDDAP did not answer")
+    return None
 
 
 def main(out):
     rows = get("stationID,longitude,latitude,time,tide_time_category,Water_Level_ODMalin"
                "&time%3E=now-1day&time%3C=now%2B10days&orderBy(%22stationID,time%22)")
+    if rows is None:
+        print("Marine Institute ERDDAP did not answer; keeping the last published tides")
+        open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a").write("skip=1\n")
+        return
     st = {}
     for r in rows:
         s = st.setdefault(r["stationID"], {"id": r["stationID"], "name": r["stationID"].replace("_", " "),

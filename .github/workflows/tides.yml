@@ -27,8 +27,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests==2.32.3
-      - run: python radar/make_tides.py out
+      - id: make
+        run: python radar/make_tides.py out
       - name: Publish to the tide-data branch
+        if: steps.make.outputs.skip != '1'
         run: |
           cd out
           git init -q -b tide-data
