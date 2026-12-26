@@ -1376,7 +1376,7 @@ function tideSvg(T,u0,u1,W=360,Hh=110){const lat=+place.lat,lon=+place.lon,ev=T.
   const X=u=>(u-u0)/(u1-u0)*W,Y=h=>bot-(h-mn+pad)/(mx-mn+2*pad)*(bot-top);let d='',sh='',now=nowU();
   for(let u=u0;u<=u1;u+=600){const x=tideAt(T,u);if(!x)continue;d+=(d?'L':'M')+X(u).toFixed(1)+','+Y(x.h).toFixed(1)}
   let ns=null;for(let u=u0;u<=u1+600;u+=600){const dkn=u<=u1&&sunAlt(u,lat,lon)<-0.833;if(dkn&&ns==null)ns=u;if(!dkn&&ns!=null){sh+=`<rect x="${X(ns).toFixed(1)}" y="0" width="${(X(Math.min(u,u1))-X(ns)).toFixed(1)}" height="${Hh-14}" class="tnight"/>`;ns=null}}
-  const lab=ev.filter(e=>e.t>u0+1200&&e.t<u1-1200).map(e=>{const x=X(e.t),y=Y(e.h),hi=e.k==='H';return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="tdot"/><text x="${x.toFixed(1)}" y="${(hi?y-6:y+13).toFixed(1)}" text-anchor="middle" class="tlab">${hhmm(e.t)}</text>`}).join('');
+  const lab=ev.filter(e=>e.t>u0+1200&&e.t<u1-1200).map(e=>{const x=X(e.t),y=Y(e.h),hi=e.k==='H';return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="tdot"/><text x="${Math.min(W-15,Math.max(15,x)).toFixed(1)}" y="${(hi?y-6:y+13).toFixed(1)}" text-anchor="middle" class="tlab">${hhmm(e.t)}</text>`}).join('');
   const hours=[];for(let u=Math.ceil((u0+tz)/21600)*21600-tz;u<u1;u+=21600)hours.push(`<text x="${X(u).toFixed(1)}" y="${Hh-3}" text-anchor="middle" class="tax">${hhmm(u).slice(0,2)}</text>`);
   const nw=now>u0&&now<u1?`<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="4" y2="${Hh-14}" class="tnow"/>`:'';
   return `<svg class="tsvg" viewBox="0 0 ${W} ${Hh}" aria-hidden="true">${sh}<path d="${d}L${W},${Hh-14}L0,${Hh-14}Z" class="tfill"/><path d="${d}" class="tline"/>${nw}${lab}${hours.join('')}</svg>`}
