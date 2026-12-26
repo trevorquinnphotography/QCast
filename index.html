@@ -48,7 +48,7 @@ header{background:var(--sky);color:#fff;padding:14px 0 0}
  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 body[data-tab] [data-tab]{display:none}
-body[data-tab=weather] [data-tab=weather],body[data-tab=sky] [data-tab=sky],body[data-tab=astro] [data-tab=astro],body[data-tab=moon] [data-tab=moon]{display:block}
+body[data-tab=weather] [data-tab=weather],body[data-tab=sky] [data-tab=sky],body[data-tab=home] [data-tab=home],body[data-tab=astro] [data-tab=astro],body[data-tab=moon] [data-tab=moon]{display:block}
 .pl{font-size:15px;opacity:.85;margin-top:8px}
 .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .brand{font-weight:800;font-size:20px;margin-right:auto}
@@ -81,7 +81,8 @@ header button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
   </div>
 </header>
 <div class="tabbar"><nav class="wrap tabs" role="tablist" aria-label="Sections">
-  <a href="#weather" role="tab" id="t-weather" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.2 4.2l.7.7M11.8 4.2l-.7.7"/><path d="M7 19h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z"/></svg><span>Weather</span></a>
+  <a href="#home" role="tab" id="t-home" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span>Home</span></a>
+  <a href="#weather" role="tab" id="t-weather" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.2 4.2l.7.7M11.8 4.2l-.7.7"/><path d="M7 19h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z"/></svg><span>Weather</span></a>
   <a href="#sky" role="tab" id="t-sky" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a5 5 0 0 1 10 0M3 17h18M5 21h14M12 3v4M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4M9.5 5.5L12 3l2.5 2.5"/></svg><span>Sunrise &amp; sunset</span></a>
   <a href="#astro" role="tab" id="t-astro" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z"/></svg><span>Astro</span></a>
   <a href="#moon" role="tab" id="t-moon" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="9.5" r="1.6"/><circle cx="14.5" cy="14" r="2.2"/><circle cx="14.8" cy="8.4" r=".9"/></svg><span>Moon</span></a>
@@ -252,6 +253,53 @@ header button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
 .warr{color:#111;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 .warr svg{width:18px;height:18px;display:block}
 @media(max-width:600px){.smap{height:300px}}
+
+/* home */
+:root{--dialnight:light-dark(#d9e1e9,#26323e)}
+#home{padding-top:14px}
+#home .card{margin:0}
+.hhero{background:linear-gradient(160deg,var(--sky),#203a5c 60%,#7a4a3a);color:#fff;border-radius:18px;padding:18px 18px 20px;margin-bottom:12px}
+.hwhere{font-size:14px;opacity:.8}
+.hhead{margin:6px 0 0;font-size:26px;line-height:1.2;font-weight:800}
+.hhead em{font-style:normal}.hhead .hs{color:#ffb347}.hhead .hn{color:#7ee0b5}
+.hgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.hgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+a.hc,a.htile{display:block;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.hc:active,a.htile:active{transform:scale(.985)}
+.hc{padding:14px}
+.hl{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.hsub{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}
+.hbig{display:block;font-size:34px;line-height:1.1;margin-top:4px}
+.hbar{height:7px;border-radius:4px;background:var(--line);margin:8px 0 4px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:4px}
+.hsun{position:relative;text-align:center;padding:10px 10px 12px}
+.dial{width:100%;max-width:170px;display:block;margin:0 auto}
+.dlab{font:600 8px system-ui,sans-serif;fill:var(--mute)}
+.hdw{position:relative;max-width:170px;margin:0 auto}.hdc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding-top:6px}
+.hdc b{font-size:24px;line-height:1}.hdc span{font-size:12px;color:var(--mute)}
+.hcap{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:4px}
+.htile{padding:12px}
+.htile b{display:block;font-size:20px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htile.tg{background:linear-gradient(160deg,color-mix(in srgb,#f5b63a 18%,var(--card)),var(--card))}.htile.tg b{color:#d98a14}
+.htile.ts{background:linear-gradient(160deg,color-mix(in srgb,#f07b3f 16%,var(--card)),var(--card))}
+.htile.tb{background:linear-gradient(160deg,color-mix(in srgb,#4f8fd6 20%,var(--card)),var(--card))}.htile.tb b{color:#3f80c9}
+.hdir,.hmoon{display:flex!important;align-items:center;gap:12px}
+@media(max-width:520px){.hdir,.hmoon{flex-direction:column;align-items:flex-start;gap:8px}.hcomp{width:54px;height:54px}.hmimg{width:54px;height:54px}}
+.hcomp{width:64px;height:64px;flex:none}
+.hdir b,.hmoon b{display:block;font-size:18px;margin-top:2px}
+.hmimg{width:60px;height:60px;flex:none;border-radius:50%;background:#0b1118;box-shadow:0 0 0 4px #0b1118}
+.hcloud{margin-bottom:10px!important}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.hrow b{font-size:15px}
+.hstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:10px 0 6px}
+.hstrip span{font-size:13px;color:var(--mute)}.hstrip svg.i{display:block;margin:4px auto;width:30px;height:30px}.hstrip b{font-size:15px}
+.hwind{font-size:14px;color:var(--mute);display:flex;align-items:flex-start;gap:6px}.hwind .arr{width:16px;height:16px;flex:none;margin-top:2px}
+.hnights{margin-bottom:10px!important}
+.hnl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}
+.hnl div{padding:6px 2px 8px;border-radius:10px;border:1.5px solid transparent;position:relative}
+.hnl div.best{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.hnl span{font-size:13px;font-weight:700}.hnl svg.i{display:block;margin:4px auto;width:28px;height:28px}.hnl b{font-size:14px}
+.hnl i{display:block;height:4px;border-radius:2px;background:var(--line);margin:6px 6px 0;position:relative;overflow:hidden}
+.hnl i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--good)}
+@media(max-width:420px){.hhead{font-size:23px}.htile b{font-size:17px}.hnl{grid-template-columns:repeat(6,minmax(0,1fr))}.hnl span{font-size:12px}}
 /* moon tab */
 .mnow{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
 .mnow .mico{width:80px;height:80px;border-radius:50%;background:#0b1118;box-shadow:0 0 0 6px #0b1118}
@@ -360,6 +408,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute)}
   <p class="mute" style="margin-top:-6px">Untick a source to leave it out of every consensus figure. "Now" shows how far each source is from the median.</p>
   <div class="srcs" id="srcs"></div>
 </section>
+<section class="wrap" data-tab="home" id="home"><div class="card mute">Loading…</div></section>
 <section class="wrap" data-tab="moon">
   <h2>Moon</h2>
   <div class="card mnow" id="mnow"></div>
@@ -967,7 +1016,7 @@ function renderSources(hs,i){
 function renderAll(){
   $('#units').textContent=imperial?'°F':'°C';
   const hs=hourly(),i=renderNow(hs);
-  renderSky();renderAstro();renderMoon();renderStrip(hs,i);renderDays();drawChart();renderSources(hs,i);
+  renderSky();renderAstro();renderMoon();renderHome();renderStrip(hs,i);renderDays();drawChart();renderSources(hs,i);
 }
 
 $('#nights').addEventListener('click',e=>{const b=e.target.closest('button[data-arate]');if(b)return rateSeeing(b.dataset.arate,+b.dataset.v);const c=e.target.closest('button[data-asky]');if(c)rateSeeing(c.dataset.asky,c.dataset.v)});
@@ -1288,9 +1337,95 @@ $('#mclr').addEventListener('click',()=>{msubj=null;store.set('msubj',null);if(m
 $('#mgps').addEventListener('click',()=>{if(!navigator.geolocation){alert('Location is not available in this browser.');return}const b=$('#mgps');b.textContent='Locating…';
   navigator.geolocation.getCurrentPosition(p=>{b.textContent='Use my location as spot';setSpot({lat:p.coords.latitude,lng:p.coords.longitude});if(mmap)mmap.setView([mspot.lat,mspot.lon],Math.max(mmap.getZoom(),13))},
     ()=>{b.textContent='Use my location as spot';alert('Could not get your location.')},{timeout:10000,enableHighAccuracy:true})});
+/* ---------- home: one-glance overview ---------- */
+const nowU=()=>Math.floor(Date.now()/1000);
+/* times the sun crosses an altitude (deg) between u0 and u1; dir +1 rising, -1 setting */
+function sunCross(lat,lon,u0,u1,alt,dir){const out=[];let pu=u0,pa=sunAlt(u0,lat,lon)-alt;
+  for(let u=u0+300;u<=u1;u+=300){const a=sunAlt(u,lat,lon)-alt;
+    if((pa<0)!==(a<0)&&(a>pa?1:-1)===dir){let lo=pu,hi=u,la=pa;for(let k=0;k<9;k++){const m=(lo+hi)/2,am=sunAlt(m,lat,lon)-alt;if((la<0)===(am<0)){lo=m;la=am}else hi=m}out.push(Math.round((lo+hi)/2))}
+    pu=u;pa=a}
+  return out}
+/* the next light session: morning (blue hour, sunrise, golden hour) or evening (golden hour, sunset, blue hour) */
+function lightSession(lat,lon){const now=nowU(),u0=now-12*3600,u1=now+36*3600,c=(a,d)=>sunCross(lat,lon,u0,u1,a,d);
+  const S=[],sets=c(-0.833,-1),rises=c(-0.833,1),g6d=c(6,-1),g6u=c(6,1),b4d=c(-4,-1),b8d=c(-8,-1),b8u=c(-8,1),b4u=c(-4,1);
+  const near=(arr,u,before,win=4*3600)=>arr.filter(x=>before?x<=u&&x>u-win:x>=u&&x<u+win).sort((a,b)=>before?b-a:a-b)[0]??null;
+  for(const s of sets)S.push({kind:'set',u:s,gold:[near(g6d,s,true),s],blue:[near(b4d,s,false),near(b8d,s,false)],end:near(b8d,s,false)??s+3600});
+  for(const r of rises)S.push({kind:'rise',u:r,blue:[near(b8u,r,true),near(b4u,r,true)],gold:[r,near(g6u,r,false)],start:near(b8u,r,true)??r-3600,end:near(g6u,r,false)??r+3600});
+  return S.filter(s=>s.end>now).sort((a,b)=>a.u-b.u)[0]||null}
+function dialSvg(lat,lon){const now=nowU(),d0=dayStart(now),r=46,cx=60,cy=60,P=h=>{const a=(h/24)*2*Math.PI+Math.PI;return [cx+r*Math.sin(a),cy-r*Math.cos(a)]};
+  const hrs=u=>(u-d0)/3600,arc=(h1,h2,col,w)=>{if(h2<h1)h2+=24;const [x1,y1]=P(h1),[x2,y2]=P(h2);return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${h2-h1>12?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`};
+  const rise=sunCross(lat,lon,d0,d0+86400,-0.833,1)[0],set=sunCross(lat,lon,d0,d0+86400,-0.833,-1)[0],g1=sunCross(lat,lon,d0,d0+86400,6,1)[0],g2=sunCross(lat,lon,d0,d0+86400,6,-1)[0];
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="var(--dialnight)" stroke-width="9" fill="none"/>`;
+  if(rise&&set){s+=arc(hrs(rise),hrs(set),'#f5b63a',9);if(g1)s+=arc(hrs(rise),hrs(g1),'#f07b3f',9);if(g2)s+=arc(hrs(g2),hrs(set),'#f07b3f',9)}
+  else if(sunAlt(now,lat,lon)>0)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="#f5b63a" stroke-width="9" fill="none"/>`;
+  for(const [h,t] of [[0,'00'],[6,'06'],[12,'12'],[18,'18']]){const a=(h/24)*2*Math.PI+Math.PI,R=r-16;s+=`<text x="${(cx+R*Math.sin(a)).toFixed(1)}" y="${(cy-R*Math.cos(a)+3.5).toFixed(1)}" text-anchor="middle" class="dlab">${t}</text>`}
+  const [mx,my]=P(hrs(now));s+=`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="6.5" fill="#fff" stroke="#1b2733" stroke-width="2.5"/>`;
+  return `<svg class="dial" viewBox="0 0 120 120" aria-hidden="true">${s}</svg>`}
+const hm=s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}`;
+const NIC={nclear:'<path d="M16.5 14.5A6.5 6.5 0 1 1 10 6a5.2 5.2 0 0 0 6.5 8.5z"/><path d="M18 4l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/>',
+  npartly:'<path d="M12.6 7.6A4 4 0 1 1 7.4 3a3.2 3.2 0 0 0 5.2 4.6z"/>'+CL};
+const nicon=c=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(NIC[c]||IC[c]||IC.cloudy)+'</svg>';
+function renderHome(){
+  const el=$('#home');if(!el||!window.SunCalc)return;
+  const lat=+place.lat,lon=+place.lon,now=nowU(),hs=hourly(),ses=lightSession(lat,lon);
+  /* sun and light */
+  const nextSet=sunCross(lat,lon,now,now+2*86400,-0.833,-1)[0],nextRise=sunCross(lat,lon,now,now+2*86400,-0.833,1)[0];
+  const up=sunAlt(now,lat,lon)>-0.833,tgt=up?nextSet:nextRise;
+  /* sunrise or sunset colour for the session */
+  let sc=null;if(ses&&sun){const arr=ses.kind==='set'?sun.set:sun.rise,u=arr.find(x=>Math.abs(x-ses.u)<3600);sc=skyEvent(u||ses.u,ses.kind)}
+  /* tonight for the stars */
+  const ns=nights().filter(n=>!n.past),tn=ns[0],tx=tn&&tn.start?nightDetail(tn):null,tScore=tx&&tx.known?tx.score:null;
+  const nlist=ns.slice(0,6).map(n=>{const x=n.start?nightDetail(n):null;return {n,s:x&&x.known?x.score:null}});
+  const best=nlist.filter(o=>o.s!=null).sort((a,b)=>b.s-a.s)[0];
+  const nname=(n,i)=>i===0?'Tonight':new Date(Date.parse(n.key+'T12:00:00Z')).toLocaleDateString('en',{weekday:'short',timeZone:'UTC'});
+  /* headline */
+  const ev=ses?.kind==='rise'?'sunrise':'sunset',when=ses?.kind==='rise'?(dk(ses.u)===dk(now)?'this morning':'tomorrow morning'):(dk(ses?.u??now)===dk(now)?'this evening':'tomorrow evening');
+  const colOk=sc&&sc.score>=50,starOk=tScore!=null&&tScore>=50,W1=`<em class="hs">${ev} colour</em>`,W2='<em class="hn">clear skies</em>';
+  let head;
+  if(!hs.length&&!sc)head='Getting the latest forecasts…';
+  else if(colOk&&starOk&&ses?.kind==='set')head=`A good evening ahead for ${W1} and ${W2}`;
+  else if(colOk)head=`Good chance of ${W1} ${when}`;
+  else if(starOk)head=`Look out for ${W2} tonight`;
+  else if(best&&best.s>=50)head=`Cloudy for now. Best night for stars: <em class="hn">${nname(best.n,nlist.indexOf(best)).replace('Tonight','tonight')}</em>`;
+  else head='Mostly cloudy skies for the next few nights';
+  const dateTxt=new Date((now+tz)*1000).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+', '+hhmm(now);
+  /* light tiles */
+  const tile=(cls,lab,val,sub='')=>`<a class="card htile ${cls}" href="#sky"><span class="hl">${lab}</span><b>${val}</b>${sub?`<span class="hsub">${sub}</span>`:''}</a>`;
+  const span=([a,b],allDay)=>a&&b?(a<=now&&now<b?['Now',`until ${hhmm(b)}`]:[hhmm(a),`until ${hhmm(b)}`]):[allDay,''];
+  let tiles='';
+  if(ses){if(ses.kind==='set')tiles=tile('tg','Golden hour',...span(ses.gold,'All day'))+tile('ts','Sunset',hhmm(ses.u),ses.u-now<6*3600?'in '+hm(ses.u-now):'')+tile('tb','Blue hour',...span(ses.blue,'–'));
+    else tiles=tile('tb','Blue hour',...span(ses.blue,'–'))+tile('ts','Sunrise',hhmm(ses.u),dk(ses.u)===dk(now)?'today':'tomorrow')+tile('tg','Golden hour',...span(ses.gold,'All day'))}
+  /* direction */
+  const sAz=ses?((SunCalc.getPosition(new Date(ses.u*1000),lat,lon).azimuth*R2D+540)%360):null;
+  const comp=sAz==null?'':`<svg class="hcomp" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="26" fill="none" stroke="var(--line)" stroke-width="2"/><text y="-17" text-anchor="middle" class="dlab" fill="#e2366a">N</text>
+    <g transform="rotate(${sAz.toFixed(0)})"><line y1="0" y2="-22" stroke="#f5b63a" stroke-width="3" stroke-linecap="round"/><circle cy="-22" r="5" fill="#f5b63a"/></g><circle r="3" fill="var(--ink)"/></svg>`;
+  /* cloud over the next 12 hours */
+  const i0=Math.max(0,hs.findIndex(h=>h.u+3600>now)),strip=[];for(let k=0;k<=12&&hs[i0+k];k+=2)strip.push(hs[i0+k]);
+  const dark=u=>sunAlt(u,lat,lon)<-0.833,cic=h=>dark(h.u)&&(h.c==='clear'||h.c==='partly')?nicon('n'+h.c):icon(h.c);
+  const dk2=strip.filter(h=>dark(h.u)&&ok(h.cc)),clr=dk2.length?dk2.reduce((a,b)=>b.cc<a.cc?b:a):null;
+  const h0=hs[i0],gk=h0&&ok(h0.gu)?h0.gu:null,tri=gk==null?'':gk>=40?'strong gusts, weigh the tripod down':gk>=25?'gusts may shake a tripod':gk<15?'calm enough for long exposures':'light breeze';
+  /* moon */
+  const il=mIll(now),mev=moonEvents(lat,lon,now,now+2*86400),mr=mev.find(e=>e.type==='rise'),fm=nextPhases(now).find(p=>p.n==='Full moon'),mUp=mPos(now,lat,lon).alt>-MH0;
+  const card=(href,cls,inner)=>`<a class="card hc ${cls}" href="${href}">${inner}</a>`;
+  el.innerHTML=`<div class="hhero"><div class="hwhere">${esc(place.name)} · ${dateTxt}</div><h2 class="hhead">${head}</h2></div>
+  <div class="hgrid2">
+    ${card('#sky','hsun',`<div class="hdw">${dialSvg(lat,lon)}<div class="hdc"><b>${tgt?hm(tgt-now):'–'}</b><span>to ${up?'sunset':'sunrise'}</span></div></div><span class="hcap">Sun and light</span>`)}
+    ${card('#astro','hnight',`<span class="hl">Tonight's sky</span>${tScore!=null?`<b class="hbig">${tScore}%</b><span class="hsub">chance of clear sky${tx.best?`, best ${tx.best}h from ${hhmm(tx.bs)}`:''}</span><div class="hbar"><i style="width:${tScore}%;background:${tScore>=50?'var(--good)':'#7b8da0'}"></i></div>`:`<b class="hbig">–</b><span class="hsub">${tn&&!tn.start?'No full darkness tonight':'Waiting for cloud forecasts'}</span>`}
+      ${tn&&tn.start?`<span class="hsub">Dark ${hhmm(tn.start)}–${hhmm(tn.end)}${tx&&ok(tx.see)?` · seeing <span style="color:${seeCls(tx.see)[2]}">${seeCls(tx.see)[1].toLowerCase()}</span>`:''}</span>`:''}`)}
+  </div>
+  <div class="hgrid3">${tiles}</div>
+  <div class="hgrid2">
+    ${card('#sky','hdir',`${comp}<div><span class="hl">${ev[0].toUpperCase()+ev.slice(1)} direction</span><b>${sAz==null?'–':compass16(sAz)+' · '+Math.round(sAz)+'°'}</b>${sc?`<span class="hsub">Colour <b style="color:${gcol(sc.score)}">${sc.score}</b> ${grade(sc.score).toLowerCase()}</span>`:''}</div>`)}
+    ${card('#moon','hmoon',`${moonImg(il.phase,'hmimg',96)}<div><span class="hl">${phaseName(il.phase)}</span><b>${Math.round(il.fraction*100)}% lit</b><span class="hsub">${mUp?'Up now':'Rises '+(mr?hhmm(mr.t)+' '+compass16(mr.az):'–')}${fm?` · full ${fDate(fm.t,{day:'numeric',month:'short'})}`:''}</span></div>`)}
+  </div>
+  ${strip.length?card('#weather','hcloud',`<div class="hrow"><span class="hl">Cloud cover</span>${clr?`<b>${clr.cc<30?'Clearest':'Least cloud'} around ${hhmm(clr.u)}</b>`:''}</div>
+    <div class="hstrip">${strip.map(h=>`<div><span>${hhmm(h.u).slice(0,2)}</span>${cic(h)}<b>${ok(h.cc)?Math.round(h.cc)+'%':'–'}</b></div>`).join('')}</div>
+    ${h0?`<div class="hwind">${arrow(h0.wd)}<span>Now ${W(h0.w)} ${wu()} ${compass(h0.wd)}, gusts ${W(h0.gu)}${tri?` · ${tri}`:''}</span></div>`:''}`):''}
+  ${nlist.length?card('#astro','hnights',`<span class="hl">Next nights</span><div class="hnl">${nlist.map((o,i)=>`<div class="${o===best&&o.s>=40?'best':''}"><span>${nname(o.n,i)}</span>${nicon(o.s==null?'cloudy':o.s>=50?'nclear':o.s>=25?'npartly':'cloudy')}<b>${o.s==null?'–':o.s+'%'}</b><i style="--w:${o.s??0}%"></i></div>`).join('')}</div>`):''}`;
+  paintMoons(el)}
 /* ---------- tabs ---------- */
-const TABS=['weather','sky','astro','moon'];
-function showTab(){let t=location.hash.slice(1);if(!TABS.includes(t))t=store.get('tab','weather');if(!TABS.includes(t))t='weather';
+const TABS=['home','weather','sky','astro','moon'];
+function showTab(){let t=location.hash.slice(1);if(!TABS.includes(t))t='home';
   document.body.dataset.tab=t;store.set('tab',t);for(const x of TABS)$('#t-'+x).setAttribute('aria-selected',x===t);if(t==='weather'){drawChart();wmap.init();wmap.fit()}if(t==='astro'){amap.init();amap.fit()}if(t==='moon'){initMoonMap();mmap?.invalidateSize()}}
 /* switch tabs without the page jumping: keep the tab bar where it is */
 function keepPlace(){const bar=document.querySelector('.tabbar');if(getComputedStyle(bar).position==='fixed'){scrollTo(0,0);return}
