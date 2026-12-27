@@ -500,7 +500,10 @@ a.hc-wait{display:block;margin-top:12px;border-radius:18px;background:linear-gra
 .src small{display:block;color:var(--mute);font-size:13px}
 .st{font-size:13px;text-align:right}
 .st.err{color:var(--bad)}
-footer{padding:24px 0 40px;font-size:13px;color:var(--mute)}
+footer{padding:18px 0 40px;font-size:13px;color:var(--mute);text-align:center}
+.credlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:var(--mute);font:600 14px Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px}.credlink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.credl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}.credl li{display:grid;gap:2px}.credl b{font-size:14px}.credl span{font-size:14px;color:var(--mute);line-height:1.45}.credl a{color:var(--acc);font-weight:600}
+#credits{border:0;border-radius:20px;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008}#credits::backdrop{background:#0009}
 </style>
 <section class="wrap" data-tab="weather">
   <h2>Sources</h2>
@@ -529,7 +532,18 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute)}
   <div class="mleg"><span><i style="border-color:#ff8a3d"></i>Moonrise direction</span><span><i style="border-color:#4fc3f7"></i>Moonset direction</span><span><i style="border-color:#7c4dff;border-top-style:dashed"></i>Line to subject</span></div>
   <div id="mplan"></div>
 </section>
-<footer class="wrap">Forecast data from <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://www.dwd.de/">DWD</a> ICON-EU open data (models from ECMWF, UK Met Office, DMI, DWD, Météo-France and NOAA; Environment Canada and JMA are added outside Europe) and <a href="https://api.met.no/">MET Norway</a>. Irish forecasts and warnings include data from <a href="https://www.met.ie/">Met Éireann</a> (CC BY 4.0). Sun and moon times by <a href="https://github.com/mourner/suncalc">SunCalc</a>. Tide predictions for Ireland from the <a href="https://www.marine.ie/">Marine Institute</a> (CC BY 4.0). Moon images from NASA's <a href="https://svs.gsfc.nasa.gov/4720">Scientific Visualization Studio</a> (LRO colour map). Consensus is the median of the sources you keep switched on.</footer>
+<footer class="wrap"><button id="credbtn" class="credlink" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Data sources and credits</button></footer>
+<dialog id="credits" aria-labelledby="credtitle"><div class="setin">
+  <div class="sethead"><h2 id="credtitle">Data sources</h2><button id="credclose" class="ib2" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <ul class="credl">
+    <li><b>Forecasts</b><span><a href="https://open-meteo.com/">Open-Meteo</a> (models from ECMWF, UK Met Office, DMI, DWD, Météo-France and NOAA; Environment Canada and JMA are added outside Europe) and <a href="https://api.met.no/">MET Norway</a>. The consensus is the median of the sources you keep switched on.</span></li>
+    <li><b>Ireland</b><span>Forecasts, warnings and radar include data from <a href="https://www.met.ie/">Met Éireann</a> (CC BY 4.0).</span></li>
+    <li><b>Forecast maps</b><span><a href="https://www.dwd.de/">DWD</a> ICON-EU open data (CC BY 4.0). Satellite images from <a href="https://www.eumetsat.int/">EUMETSAT</a>.</span></li>
+    <li><b>Tides</b><span>Ireland: the <a href="https://www.marine.ie/">Marine Institute</a> (CC BY 4.0). Elsewhere, or when that is unavailable: the <a href="https://open-meteo.com/">Open-Meteo</a> marine model.</span></li>
+    <li><b>Sun and moon</b><span>Times by <a href="https://github.com/mourner/suncalc">SunCalc</a>. Moon images from NASA's <a href="https://svs.gsfc.nasa.gov/4720">Scientific Visualization Studio</a> (LRO colour map).</span></li>
+    <li><b>Place names</b><span><a href="https://www.bigdatacloud.com/">BigDataCloud</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</span></li>
+  </ul>
+</div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="suncalc.js"></script>
@@ -1717,6 +1731,7 @@ function openSettings(){const d=$('#settings');
   $('#setunits').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.u==='f')===imperial)));
   d.showModal()}
 $('#setbtn').addEventListener('click',openSettings);
+$('#credbtn').addEventListener('click',()=>$('#credits').showModal());$('#credclose').addEventListener('click',()=>$('#credits').close());$('#credits').addEventListener('click',e=>{if(e.target.id==='credits')$('#credits').close()});
 $('#setclose').addEventListener('click',()=>$('#settings').close());
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings')$('#settings').close()});
 $('#setviews').addEventListener('change',e=>{if(e.target.name!=='hview')return;homeView=e.target.value;store.set('homeview',homeView);
