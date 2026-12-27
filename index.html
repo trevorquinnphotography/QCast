@@ -374,9 +374,12 @@ a.hc-shot{border-radius:18px;background:#1d2026;padding:16px;display:grid;grid-t
 .hc-shot p{grid-column:2/4;margin:6px 0 0;font-size:15px;line-height:1.4;color:#b5bcc6}
 .hc-tags{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hc-tags span{padding:5px 10px;border-radius:12px;font-size:13px;font-weight:700}
 .hc-tags .g{background:#3a2a14;color:#f5c46a}.hc-tags .b{background:#1c2747;color:#a9bdf5}.hc-tags .m{background:#2a2d33;color:#d7dbe1}
-a.hc-skip{border-radius:18px;border:1px dashed #3a4048;padding:14px 16px;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
-.hc-skip b{font:800 20px "Barlow Condensed",sans-serif;color:#8b939e}.hc-skip span{font-size:15px;color:#9aa2ad;line-height:1.35}
-.hc-none{color:#b5bcc6;margin:4px}
+.hc-skips{border-radius:18px;border:1px dashed #3a4048;padding:6px 16px}
+.hc-sk{font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.1em;color:#8b939e;text-transform:uppercase;padding:10px 0 2px}
+a.hc-skip{display:block;padding:10px 0 12px;color:inherit;text-decoration:none;border-top:1px solid #23272d}.hc-sk+a.hc-skip{border-top:0}
+.hc-skip div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hc-skip strong{font-size:16px;font-weight:700;color:#d7dbe1}.hc-skip em{font-style:normal;font-size:14px;font-weight:600;color:#8b939e;white-space:nowrap}
+.hc-skip span{display:block;font-size:14px;color:#9aa2ad;line-height:1.4;margin-top:3px}
+.hc-none{color:#b5bcc6;margin:2px 4px 4px;font-size:15px;line-height:1.45}
 .hc-h3{font:800 22px "Barlow Condensed",sans-serif;margin:20px 4px 8px}
 .hc-cond{border-radius:18px;background:#1d2026;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
 .hc-cond div{padding:13px 15px;border-bottom:1px solid #2a2e35}.hc-cond div:nth-child(odd){border-right:1px solid #2a2e35}.hc-cond div:nth-last-child(-n+2){border-bottom:0}
@@ -1696,11 +1699,11 @@ function homeShots(D){
   const card=(x,i)=>`<a class="hc-shot" href="${x.href}"><div class="hc-n">${i+1}</div><div><div class="hc-tt">${x.title}</div><div class="hc-w">${x.when}</div></div>${x.moon?moonImg(D.il.phase,'hc-moon',80):x.val!=null?`<div class="hc-v"><b style="color:${x.vcol}">${x.val}</b><span>${x.vlab}</span></div>`:'<div></div>'}<p>${esc(x.why)}</p>${x.tags.filter(Boolean).length?`<div class="hc-tags">${x.tags.join('')}</div>`:''}</a>`;
   const L=D.layers||{},tnow=D.T&&tideAt(D.T,D.now),dew=D.tx&&ok(D.tx.dew)?(D.tx.dew<=2?'High':D.tx.dew<=4?'Moderate':'Low'):'–';
   const cond=[['Wind',D.h0?`${compass(D.h0.wd)} ${W(D.h0.w)}${ok(D.h0.gu)?' · gusts '+W(D.h0.gu):''}`:'–'],['Temperature',D.h0&&ok(D.h0.t)?`${T(D.h0.t)}° now${D.tmin<99?', low '+T(D.tmin)+'°':''}`:'–'],
-    ['Cloud low / mid / high',ok(L.l)?`${Math.round(L.l)} / ${Math.round(L.m)} / ${Math.round(L.h)}%`:'–'],['Tide',tnow?`${cap(tnow.rising?'rising':'falling')}, ${tm(tnow.h)}`:'–'],
+    ['Cloud layers',ok(L.l)?`${Math.round(L.l)} / ${Math.round(L.m)} / ${Math.round(L.h)}%`:'–'],['Tide',tnow?`${cap(tnow.rising?'rising':'falling')}, ${tm(tnow.h)}`:'–'],
     ['Dew risk',dew],['Seeing',D.tx&&ok(D.tx.see)?seeCls(D.tx.see)[1]:'–']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
   return `<div class="hC"><div class="hc-k">${fDate(D.now,{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}</div><h2>TODAY'S BEST<br>SHOTS</h2>
-    <div class="hc-list">${good.length?good.map(card).join(''):'<p class="hc-none">Nothing stands out in the next 24 hours. Check back after the next forecast update.</p>'}
-    ${skip.map(x=>`<a class="hc-skip" href="${x.href}"><b>SKIP</b><span>${x.title.toLowerCase().replace(/^./,m=>m.toUpperCase())} ${x.when.split(' · ')[0]}: ${esc(x.why)}</span></a>`).join('')}</div>
+    <div class="hc-list">${good.length?good.map(card).join(''):'<p class="hc-none">Nothing stands out in the next 24 hours. The forecasts update through the day, so check back later.</p>'}
+    ${skip.length?`<div class="hc-skips"><div class="hc-sk">${good.length?'Probably not worth it':'Not looking good'}</div>${skip.map(x=>`<a class="hc-skip" href="${x.href}"><div><strong>${cap(x.title.toLowerCase())}</strong><em>${x.when.split(' · ')[0]}</em></div><span>${esc(x.why)}</span></a>`).join('')}</div>`:''}</div>
     <div class="hc-h3">CONDITIONS</div><div class="hc-cond">${cond}</div>
     ${D.later&&D.later.s>(D.tScore??0)+10?`<a class="hc-wait" href="#astro"><span>WORTH WAITING FOR</span><b>${D.later.long.toUpperCase()} NIGHT · ${D.later.s}% CLEAR</b><p>Moon ${Math.round(mIll(D.later.n.start||D.now).fraction*100)}% lit that night.</p></a>`:''}</div>`}
 function renderHome(){const el=$('#home');if(!el||!window.SunCalc)return;ensureTides();
