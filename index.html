@@ -1597,7 +1597,7 @@ function homeData(){
 const gk=g=>!ok(g)?'':g>=40?'strong gusts, weigh the tripod down':g>=25?'gusts may shake a tripod':g<15?'calm enough for long exposures':'light breeze, fine for a tripod';
 function verdict(D){const s=D.suns[0],ev=s?(s.kind==='set'?'sunset':'sunrise'):null;
   const p1=s?(s.sc?(s.sc.score>=60?`${ev} could glow`:s.sc.score>=40?`some ${ev} colour possible`:`little ${ev} colour`):`${ev} at ${hhmm(s.u)}`):'';
-  const p2=D.win&&D.tScore!=null&&D.tScore>=15?`a clear spell ${hhmm(D.win.a)}–${hhmm(D.win.b)}`:D.tScore!=null&&D.tScore>=50?'clear skies tonight':D.tScore!=null?'a cloudy night':'';
+  const p2=D.win?`a ${D.tx.best>=2?'':'short '}clear spell ${hhmm(D.win.a)}–${hhmm(D.win.b)}`:D.tScore!=null&&D.tScore>=50?'clear skies tonight':D.tScore!=null?'a cloudy night':'';
   if(!p1&&!p2)return 'Getting the latest forecasts…';
   const sFirst=!D.win||!s||s.u<D.win.a;const a=sFirst?p1:p2,b=sFirst?p2:p1;
   return cap(a)+(b?`, then ${b}`:'')+'.'}
