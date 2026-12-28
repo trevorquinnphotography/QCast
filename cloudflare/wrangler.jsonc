@@ -1,0 +1,7 @@
+{
+  // Cloudflare deploys this Worker from the QCast GitHub project (root directory: cloudflare)
+  "name": "qcast-data",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+}
