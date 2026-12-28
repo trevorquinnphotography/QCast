@@ -1884,13 +1884,33 @@ $('#q').addEventListener('input',e=>{clearTimeout(qt);const q=e.target.value.tri
     $('#hits').innerHTML=rs.length?rs.map((r,i)=>`<button data-i="${i}">${esc(r.name)}<span style="color:#5b6b78"> · ${esc([r.admin1,r.country].filter(Boolean).join(', '))}</span></button>`).join(''):'<button disabled>No places found</button>';
     $('#hits').hidden=false}catch{}},300)});
 $('#hits').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=window._hits[+b.dataset.i];
-  place={name:r.name,sub:[r.admin1,r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude};store.set('place',place);$('#hits').hidden=true;$('#q').value='';load()});
+  place={name:r.name,sub:[r.admin1,r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude};store.set('place',place);store.set('autoloc',false);$('#hits').hidden=true;$('#q').value='';load()});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#hits').hidden=true});
 $('#geo').addEventListener('click',()=>{if(!navigator.geolocation){alert('Location is not available in this browser.');return}
   $('#geo').classList.add('busy');
-  navigator.geolocation.getCurrentPosition(p=>{place={name:'Your location',sub:'',gps:1,lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};store.set('place',place);$('#geo').classList.remove('busy');load();namePlace()},
+  navigator.geolocation.getCurrentPosition(p=>{place={name:'Your location',sub:'',gps:1,lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};store.set('place',place);store.set('autoloc',true);$('#geo').classList.remove('busy');load();namePlace()},
     ()=>{$('#geo').classList.remove('busy');alert('Could not get your location.')},{timeout:10000})});
 setInterval(()=>{if(results.some(r=>r.state==='ok'))renderAll()},5*60e3);
+/* Find the user's location by itself, unless they've picked a place with search.
+   Tapping the pin button switches back to following their location. */
+let locAt=0;
+async function autoLocate(first){
+  if(!navigator.geolocation||store.get('autoloc',true)===false)return false;
+  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch{}
+  if(st==='denied')return false;
+  if(st==='prompt'&&!first)return false;
+  const fresh=!localStorage.getItem('wx.place');
+  if(fresh)$('#place').textContent='Finding your location…';
+  $('#geo').classList.add('busy');locAt=Date.now();
+  return new Promise(done=>navigator.geolocation.getCurrentPosition(p=>{
+    $('#geo').classList.remove('busy');
+    const n={lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};
+    const R=Math.PI/180,km=12742*Math.asin(Math.sqrt(Math.sin((n.lat-place.lat)*R/2)**2+Math.cos(n.lat*R)*Math.cos(place.lat*R)*Math.sin((n.lon-place.lon)*R/2)**2));
+    if(place.gps&&km<1.5)return done(false);
+    place={name:'Your location',sub:'',gps:1,...n};store.set('place',place);load();namePlace();done(true)},
+  ()=>{$('#geo').classList.remove('busy');if(fresh)$('#place').textContent=place.name+(place.sub?', '+place.sub:'');done(false)},
+  {timeout:15000,maximumAge:10*60e3}))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-locAt>30*60e3)autoLocate(false)});
 /* ---------- install as an app ---------- */
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1918,7 +1938,11 @@ document.addEventListener('click',async e=>{
 });
 renderInstall();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-load();namePlace();fetchPool();setTimeout(syncShare,4000);
+/* first run: wait briefly for the location before loading, so it isn't loaded twice */
+if(!localStorage.getItem('wx.place')&&navigator.geolocation){let started=false;const go=()=>{if(!started){started=true;load()}};
+  const t=setTimeout(go,8000);autoLocate(true).then(got=>{clearTimeout(t);if(got)started=true;else go()})}
+else{load();namePlace();autoLocate(true)}
+fetchPool();setTimeout(syncShare,4000);
 }
 </script>
 </body>
