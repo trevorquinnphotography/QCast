@@ -125,6 +125,8 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:#8fa9c0}
 .lay.hz .bar i{background:var(--bad)}
+.lay.hz{grid-template-columns:8.5em minmax(0,1fr) auto}.lay.hz b{white-space:nowrap;font-size:13px}
+.hz3{display:flex;gap:3px;height:20px}.hz3 div{flex:1;background:var(--line);border-radius:3px;display:flex;align-items:flex-end;overflow:hidden}.hz3 i{display:block;width:100%;background:var(--bad)}
 .winds{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
 .winds span{display:inline-flex;align-items:center;gap:4px}
 .arr{display:inline-block;width:16px;height:16px}
@@ -703,15 +705,18 @@ async function fetchMET(lat,lon){
   for(const [k,v] of hours)if(!ok(v.t))hours.delete(k);
   return {hours,p6};
 }
-/* sun azimuth at rise/set and a point ~150 km toward it */
+/* sun azimuth at rise/set, and points 50, 150 and 300 km toward it */
 function sunAz(lat){const n=new Date(),N=Math.floor((n-Date.UTC(n.getUTCFullYear(),0,0))/864e5),dec=-23.44*Math.cos(2*Math.PI/365*(N+10))*Math.PI/180;const a=Math.acos(clamp(Math.sin(dec)/Math.cos(lat*Math.PI/180),-1,1))*180/Math.PI;return {rise:a,set:360-a}}
 function dest(lat,lon,brg,km){const R=6371,d=km/R,b=brg*Math.PI/180,p1=lat*Math.PI/180,l1=lon*Math.PI/180;const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));const l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return [(p2*180/Math.PI).toFixed(3),((l2*180/Math.PI+540)%360-180).toFixed(3)]}
 async function fetchSky(lat,lon){
   const b='https://api.open-meteo.com/v1/forecast?timezone=auto&timeformat=unixtime&forecast_days=7';
   az=sunAz(lat);
-  const [r,s]=[dest(lat,lon,az.rise,150),dest(lat,lon,az.set,150)];
-  const hz=async([a,o])=>{try{const j=await getJSON(`${b}&latitude=${a}&longitude=${o}&hourly=cloud_cover_low`);return new Map(j.hourly.time.map((u,i)=>[u,j.hourly.cloud_cover_low[i]]))}catch{return null}};
-  const [obs,hr,hs]=await Promise.all([getJSON(`${b}&latitude=${lat}&longitude=${lon}&daily=sunrise,sunset`),hz(r),hz(s)]);
+  /* low cloud along the sun's light path: one request for all six points */
+  const pts=[...HZKM.map(k=>dest(lat,lon,az.rise,k)),...HZKM.map(k=>dest(lat,lon,az.set,k))];
+  const path=(async()=>{try{let j=await getJSON(`${b}&latitude=${pts.map(p=>p[0]).join(',')}&longitude=${pts.map(p=>p[1]).join(',')}&hourly=cloud_cover_low`);if(!Array.isArray(j))j=[j];
+    const mk=off=>{const m=new Map();j[off].hourly.time.forEach((u,i)=>m.set(u,HZKM.map((_,n)=>j[off+n]?.hourly.cloud_cover_low[i]??null)));return m};
+    return [mk(0),mk(HZKM.length)]}catch{return [null,null]}})();
+  const [obs,[hr,hs]]=await Promise.all([getJSON(`${b}&latitude=${lat}&longitude=${lon}&daily=sunrise,sunset`),path]);
   return {tz:obs.utc_offset_seconds,rise:obs.daily.sunrise,set:obs.daily.sunset,hRise:hr,hSet:hs};
 }
 
@@ -774,12 +779,21 @@ function daily(){
 const conf=s=>s<=2?'High':s<=4?'Medium':'Low';
 
 /* ---------- sky colour score ---------- */
+const HZKM=[50,150,300];
+/* how much low cloud along the light path dims the colour, from 50/150/300 km readings.
+   Light reaching high cloud overhead skims down to ~2 km by 150 km out and to the ground by ~300 km;
+   for mid cloud the critical stretch is 50-150 km; low cloud at 50 km mainly hides the sun's disc. */
+function pathBlock(v,hz){if(!Array.isArray(hz))return ok(hz)?hz:null;const [a,b,c]=hz.map(x=>ok(x)?x:null);if(a==null&&b==null&&c==null)return null;
+  const h=v.hi??0,m=(v.m??0)*0.9,wH=h+m>0?h/(h+m):0.5;
+  const high=Math.max(b??0,c??b??0),mid=Math.max((a??0)*0.6,b??a??0);
+  return Math.round(wH*high+(1-wH)*mid)}
 function colourScore(v,hz){
   if(!ok(v.l)&&!ok(v.m)&&!ok(v.hi))return null;
   const l=v.l??0,m=v.m??0,h=v.hi??0,cov=Math.max(h,m*0.9);
   let canvas=cov<10?0.05+cov/10*0.25:cov<=70?0.3+0.7*Math.min(1,(cov-10)/30):Math.max(0.15,1-(cov-70)/45);
   let s=canvas*(1-Math.pow(l/100,1.2)*0.9);
-  if(ok(hz))s*=1-hz/100*0.85;
+  const pb=pathBlock(v,hz);if(ok(pb))s*=1-pb/100*0.85;
+  if(Array.isArray(hz)&&ok(hz[0]))s*=1-hz[0]/100*0.25;
   if(ok(v.p)&&v.p>0.2)s*=0.5;
   if(ok(v.rh)&&v.rh>92)s*=0.85;
   return Math.round(clamp(s,0,1)*100);
@@ -787,20 +801,22 @@ function colourScore(v,hz){
 const grade=s=>s>=70?'Vivid':s>=50?'Good':s>=25?'Fair':'Poor';
 const gcol=s=>s>=70?'#e2366a':s>=50?'#f07b3f':s>=25?'#c9a24a':'#6b7a88';
 function skyEvent(u,kind){
-  const k=Math.round(u/3600)*3600,hzMap=kind==='rise'?sun.hRise:sun.hSet,hz=hzMap?hzMap.get(k):null;
+  const k=Math.round(u/3600)*3600,hzMap=kind==='rise'?sun.hRise:sun.hSet,hzs=hzMap?hzMap.get(k)||null:null;
   const recs=active().map(r=>{for(const d of [0,3600,-3600,7200,-7200,10800,-10800]){const v=r.hours.get(k+d);if(v)return v}return null}).filter(Boolean);
-  const sc=recs.map(v=>colourScore(v,hz)).filter(ok);
+  const sc=recs.map(v=>colourScore(v,hzs)).filter(ok);
   if(!sc.length)return null;
   const [w,wd]=vecMean(recs.map(v=>[v.w,v.wd])),[w850,d850]=vecMean(recs.map(v=>[v.w850,v.d850])),[w300,d300]=vecMean(recs.map(v=>[v.w300,v.d300]));
   const base=med(recs.map(v=>ok(v.t)&&ok(v.td)?Math.max(0,(v.t-v.td)*125):null));
   const l=med(recs.map(v=>v.l)),m=med(recs.map(v=>v.m)),h=med(recs.map(v=>v.hi));
-  const score=med(sc),cov=Math.max(h??0,(m??0)*0.9);
-  const why=ok(hz)&&hz>60?'Low cloud toward the '+(kind==='rise'?'east':'west')+' may block the light before it reaches the clouds.'
+  const score=med(sc),cov=Math.max(h??0,(m??0)*0.9),hz=pathBlock({hi:h,m},hzs),near=hzs&&ok(hzs[0])?hzs[0]:null;
+  const side=kind==='rise'?'east':'west';
+  const why=ok(hz)&&hz>60?`Low cloud far to the ${side}, up to 300 km away, may block the light before it reaches the clouds.`
+    :ok(near)&&near>70&&cov>=10?`Low cloud near the ${side}ern horizon may hide the sun, though higher cloud can still light up.`
     :(l??0)>70?'Thick low cloud overhead will likely hide the colour.'
     :cov<10?'Mostly clear sky, so there is little cloud to catch the colour.'
     :cov>85?'Solid upper cloud may mute the colours to a grey glow.'
     :score>=50?'Mid and high cloud to catch the light, with a fairly clear path for it.':'Some cloud to light up, but conditions are mixed.';
-  return {u,kind,score,min:Math.min(...sc),max:Math.max(...sc),n:sc.length,l,m,h,hz,base,w,wd,gu:med(recs.map(v=>v.gu)),w850,d850,w300,d300,why};
+  return {u,kind,score,min:Math.min(...sc),max:Math.max(...sc),n:sc.length,l,m,h,hz,hzs,base,w,wd,gu:med(recs.map(v=>v.gu)),w850,d850,w300,d300,why};
 }
 
 /* ---------- render ---------- */
@@ -826,7 +842,7 @@ function savePred(e,x){
   const k=lkey(e.kind,e.u),o=log[k];
   if(o&&o.rating!=null)return;
   log[k]={u:e.u,kind:e.kind,tz,place:place.name,lat:+place.lat,lon:+place.lon,rating:null,
-    pred:{score:x.score,min:x.min,max:x.max,n:x.n,l:x.l,m:x.m,h:x.h,hz:x.hz,base:x.base,w:x.w,wd:x.wd,gu:x.gu,w850:x.w850,w300:x.w300},savedAt:Math.round(Date.now()/1000)};
+    pred:{score:x.score,min:x.min,max:x.max,n:x.n,l:x.l,m:x.m,h:x.h,hz:x.hz,hzs:x.hzs,base:x.base,w:x.w,wd:x.wd,gu:x.gu,w850:x.w850,w300:x.w300},savedAt:Math.round(Date.now()/1000)};
 }
 function pruneLog(){const cut=Date.now()/1000-3*86400;for(const k in log){const o=log[k];if(o.rating==null&&o.u<cut)delete log[k]}}
 function renderSky(){
@@ -848,11 +864,12 @@ function renderSky(){
     if(!x)return `<div class="card ev"><h3><span>${title}</span><span class="mute">${day}</span></h3><p class="mute">Waiting for cloud data…</p>${rate}</div>`;
     const dir=e.kind==='rise'?az.rise:az.set;
     const lay=(n,hgt,v,c='')=>`<div class="lay ${c}"><span>${n}<br><small class="mute">${hgt}</small></span><div class="bar"><i style="width:${ok(v)?v:0}%"></i></div><b>${ok(v)?Math.round(v)+'%':'–'}</b></div>`;
-    const km=imperial?['0–6,500 ft','6,500–20,000 ft','20,000 ft +','~95 mi '+compass(dir)]:['0–2 km','2–6 km','6 km +','~150 km '+compass(dir)];
+    const km=imperial?['0–6,500 ft','6,500–20,000 ft','20,000 ft +','30/95/185 mi '+compass(dir)]:['0–2 km','2–6 km','6 km +','50/150/300 km '+compass(dir)];
+    const hz3=x.hzs?`<div class="hz3">${x.hzs.map((v,i)=>`<div title="${imperial?[30,95,185][i]+' mi':HZKM[i]+' km'}: ${ok(v)?Math.round(v)+'%':'–'}"><i style="height:${ok(v)?Math.max(4,v):0}%"></i></div>`).join('')}</div>`:'<div class="bar"><i style="width:0"></i></div>';
     return `<div class="card ev${isPast?' past':''}"><h3><span>${title}</span><span class="mute">${day}</span></h3>
       <div class="score"><b style="color:${gcol(x.score)}">${x.score}</b><span>${grade(x.score)}</span><span class="mute">${x.n} models: ${x.min}–${x.max}</span></div>
       <div class="meter" role="img" aria-label="Colour score ${x.score} of 100, models range ${x.min} to ${x.max}"><i style="left:${x.min}%;width:${Math.max(1,x.max-x.min)}%"></i><u style="left:${x.score}%"></u></div>
-      <div class="layers">${lay('High cloud',km[2],x.h)}${lay('Mid cloud',km[1],x.m)}${lay('Low cloud',km[0],x.l)}${lay('Low on horizon',km[3],x.hz,'hz')}</div>
+      <div class="layers">${lay('High cloud',km[2],x.h)}${lay('Mid cloud',km[1],x.m)}${lay('Low cloud',km[0],x.l)}<div class="lay hz"><span>Toward sun<br><small class="mute">${km[3]}</small></span>${hz3}<b>${x.hzs?x.hzs.map(v=>ok(v)?Math.round(v):'–').join(' / ')+'%':'–'}</b></div></div>
       <div class="mute" style="font-size:14px">Estimated base of low cloud: ${H(x.base)}</div>
       <div class="winds"><span>${arrow(x.wd)}Surface ${W(x.w)} ${wu()} ${compass(x.wd)}, gusts ${W(x.gu)}</span>${ok(x.w850)?`<span>~1.5 km ${W(x.w850)} ${wu()}</span>`:''}${ok(x.w300)?`<span>~9 km ${W(x.w300)} ${wu()}</span>`:''}</div>
       ${x.why?`<div class="why">${esc(x.why)}</div>`:''}${rate}</div>`};
