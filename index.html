@@ -636,7 +636,10 @@ async function xfetch(u){const pu=pxOK!==false&&pxURL(u);
   return fetch(u)}
 /* for map images: only once the worker has answered */
 const imgURL=u=>pxOK===true&&u.startsWith(GHB)?PX+'/gh/'+u.slice(GHB.length):u;
-async function getJSON(u){const r=await xfetch(u);let j=null;try{j=await r.json()}catch{}if(!r.ok||j?.error)throw new Error(j?.reason||('HTTP '+r.status));return j}
+async function getJSON(u,tries=3){const r=await xfetch(u);let j=null;try{j=await r.json()}catch{}
+  /* Open-Meteo limits simultaneous requests: wait a moment and try again */
+  if((r.status===429||/concurrent/i.test(j?.reason||''))&&tries>1){await new Promise(z=>setTimeout(z,500+Math.random()*900));return getJSON(u,tries-1)}
+  if(!r.ok||j?.error)throw new Error(j?.reason||('HTTP '+r.status));return j}
 async function fetchOM(s,lat,lon){
   let last;
   for(const id of s.ids||[s.id]){try{return await fetchOM1(s,id,lat,lon)}catch(e){last=e}}
