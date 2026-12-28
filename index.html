@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>QCast – multi-source weather</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3a66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QCast">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Barlow+Condensed:wght@700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
@@ -28,7 +36,10 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <body data-tab="weather">
 
 <style>
-header{background:var(--sky);color:#fff;padding:10px 0 0}
+header{background:var(--sky);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 0}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.inst{display:flex;gap:12px;align-items:center;margin:14px 0 -8px}.inst img{width:44px;height:44px;border-radius:10px;flex:none}.inst div{flex:1}.inst b{display:block;font-size:15px}.inst span{display:block;font-size:13px;line-height:1.4;color:var(--mute)}.inst .x{flex:none;min-height:40px;padding:0 10px;border:0;background:none;color:var(--mute)}
+#setinst button{width:100%;font-weight:700}
 .wbar{display:block;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff14;border-left:6px solid var(--wc);color:#fff;text-decoration:none}
 .wbar b{display:block;font-size:15px}.wbar span{display:block;font-size:13px;opacity:.9}
 .wbar.none{border-left-color:#2fa36b;padding:6px 12px}.wbar.none b{font-size:14px;font-weight:600;display:inline}.wbar.none span{display:inline;margin-left:4px}
@@ -89,6 +100,7 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
   <h3>Your logs</h3><p class="mute" style="font-size:13px;margin:-4px 0 8px">Rate sunrises, sunsets and astro nights, to check the forecasts against what you saw.</p><div id="setlog" class="setseg"><button data-l="0" aria-pressed="true">Hidden</button><button data-l="1" aria-pressed="false">Shown</button></div>
   <h3>Share ratings with testers</h3><p class="mute" style="font-size:13px;margin:-4px 0 8px">Your ratings help tune everyone's forecasts. Shared: the rating, the forecast, roughly where (to about 10 km) and when. No name or account. Turning it off removes the ones you've shared.</p><div id="setshare" class="setseg"><button data-s="1" aria-pressed="true">On</button><button data-s="0" aria-pressed="false">Off</button></div><p class="mute" id="poolinfo" style="font-size:13px;margin:8px 0 0"></p>
   <h3>Units</h3><div id="setunits" class="setseg"><button data-u="c" aria-pressed="true">°C, km/h</button><button data-u="f" aria-pressed="false">°F, mph</button></div>
+  <div id="setinstw"><h3>Install on your phone</h3><div id="setinst"></div></div>
   <p class="mute" style="font-size:13px;margin:14px 0 0">Saved on this device.</p>
 </div></dialog>
 <div class="tabbar"><nav class="wrap tabs" role="tablist" aria-label="Sections">
@@ -524,6 +536,7 @@ footer{padding:18px 0 40px;font-size:13px;color:var(--mute);text-align:center}
   <p class="mute" style="margin-top:-6px">Untick a source to leave it out of every consensus figure. "Now" shows how far each source is from the median.</p>
   <div class="srcs" id="srcs"></div>
 </section>
+<div class="wrap" data-tab="home"><div id="instbar" class="card inst" hidden></div></div>
 <section class="wrap" data-tab="home" id="home"><div class="card mute">Loading…</div></section>
 <section class="wrap" data-tab="moon">
   <h2>Moon</h2>
@@ -1878,6 +1891,33 @@ $('#geo').addEventListener('click',()=>{if(!navigator.geolocation){alert('Locati
   navigator.geolocation.getCurrentPosition(p=>{place={name:'Your location',sub:'',gps:1,lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};store.set('place',place);$('#geo').classList.remove('busy');load();namePlace()},
     ()=>{$('#geo').classList.remove('busy');alert('Could not get your location.')},{timeout:10000})});
 setInterval(()=>{if(results.some(r=>r.state==='ok'))renderAll()},5*60e3);
+/* ---------- install as an app ---------- */
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let instEv=null;
+function instHelp(){
+  if(standalone())return null;
+  if(instEv)return {btn:'Install QCast',txt:'Adds QCast to your home screen. It opens full-screen, like any other app.'};
+  if(isIOS)return {txt:/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)?'Open this page in Safari, tap the Share button, then Add to Home Screen.':'Tap the Share button at the bottom of Safari (the square with an arrow), then Add to Home Screen.'};
+  if(/Android/.test(navigator.userAgent))return {txt:'Open the browser menu (⋮) and tap Install app or Add to Home screen.'};
+  return {txt:'In Chrome or Edge, use the install icon at the right of the address bar.'};
+}
+function renderInstall(){
+  const h=instHelp();
+  $('#setinstw').hidden=!h;
+  if(h)$('#setinst').innerHTML=`<p class="mute" style="font-size:13px;margin:-4px 0 8px">${esc(h.txt)}</p>${h.btn?`<button class="instgo">${esc(h.btn)}</button>`:''}`;
+  const bar=$('#instbar'),show=h&&!store.get('instno',false)&&(instEv||isIOS||matchMedia('(pointer:coarse)').matches);
+  bar.hidden=!show;
+  if(show)bar.innerHTML=`<img src="icons/icon-192.png" alt=""><div><b>Get QCast on your home screen</b><span>${esc(h.btn?'Opens full-screen, like an app.':h.txt)}</span></div>${h.btn?'<button class="instgo">Install</button>':''}<button class="x" aria-label="Not now">✕</button>`;
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderInstall()});
+addEventListener('appinstalled',()=>{instEv=null;renderInstall()});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('.instgo')&&instEv){const ev=instEv;ev.prompt();const c=await ev.userChoice.catch(()=>null);if(c?.outcome==='accepted')instEv=null;renderInstall()}
+  if(e.target.closest('#instbar .x')){store.set('instno',true);renderInstall()}
+});
+renderInstall();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();namePlace();fetchPool();setTimeout(syncShare,4000);
 }
 </script>
