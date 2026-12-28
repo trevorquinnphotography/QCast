@@ -1865,6 +1865,12 @@ document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.cl
 addEventListener('popstate',showTab);
 addEventListener('hashchange',showTab);
 showTab();
+/* opening at #home (or a shortcut) must not jump past the header */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+scrollTo(0,0);addEventListener('load',()=>setTimeout(()=>{if(scrollY<400)scrollTo(0,0)},0));
+/* while the first forecast is still arriving, keep the top in view unless the user has started scrolling */
+let touched=false;const t0=Date.now();for(const ev of ['touchstart','wheel','keydown','mousedown'])addEventListener(ev,()=>{touched=true},{once:true,passive:true});
+const holdTop=()=>{if(!touched&&Date.now()-t0<15000){if(scrollY>0&&scrollY<400)scrollTo(0,0);requestAnimationFrame(holdTop)}};holdTop();
 /* ---------- events ---------- */
 $('#srcs').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?off.delete(id):off.add(id);store.set('off',[...off]);renderAll()});
 $('#skycards').addEventListener('click',e=>{const b=e.target.closest('button[data-rate]');if(b)rate(b.dataset.rate,+b.dataset.v)});

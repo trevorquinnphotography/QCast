@@ -3,7 +3,7 @@
   "short_name": "QCast",
   "description": "Multi-source weather for photographers: sunrise and sunset colour, astro seeing, moon and tides.",
   "id": "./",
-  "start_url": "./#home",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
