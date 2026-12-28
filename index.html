@@ -86,6 +86,7 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
 <dialog id="settings" aria-labelledby="settitle"><div class="setin">
   <div class="sethead"><h2 id="settitle">Settings</h2><button id="setclose" class="ib2" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <h3>Home view</h3><div id="setviews" role="radiogroup" aria-label="Home view"></div>
+  <h3>Your logs</h3><p class="mute" style="font-size:13px;margin:-4px 0 8px">Rate sunrises, sunsets and astro nights, to check the forecasts against what you saw.</p><div id="setlog" class="setseg"><button data-l="0" aria-pressed="true">Hidden</button><button data-l="1" aria-pressed="false">Shown</button></div>
   <h3>Units</h3><div id="setunits" class="setseg"><button data-u="c" aria-pressed="true">°C, km/h</button><button data-u="f" aria-pressed="false">°F, mph</button></div>
   <p class="mute" style="font-size:13px;margin:14px 0 0">Saved on this device.</p>
 </div></dialog>
@@ -136,6 +137,7 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
 .wk b{display:block;font-size:15px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:3px}
 @media(max-width:600px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body.nolog .rate,body.nolog .logsec{display:none!important}
 .rate{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .rate p{margin:0 0 8px;font-weight:700;font-size:15px}
 .rbtn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -198,9 +200,9 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
     <p><b>Transparency</b> is how clear the air is between you and the stars, which matters most for faint galaxies and nebulae. It's scored from total water vapour in the air, humidity at 3–9 km (thin haze and cirrus forming), and dust and smoke (aerosol optical depth from the Copernicus CAMS forecast).</p>
     <p>Where available, <a href="https://www.7timer.info/">7Timer</a>'s astro forecast is shown alongside as a second opinion. These are estimates; your own notes on real nights are the best way to check them.</p>
   </details>
-  <h2 style="margin-top:28px">Your seeing log</h2>
+  <div class="logsec"><h2 style="margin-top:28px">Your seeing log</h2>
   <p class="mute" style="margin-top:-6px">Rate the seeing on nights you're out, and it's saved next to both forecasts so you can see which one to trust. Stored in this browser on this device only.</p>
-  <div id="alog"></div>
+  <div id="alog"></div></div>
 </section>
 
 <style>
@@ -222,7 +224,7 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
 .lacts button{flex:1;padding:0 8px;font-size:14px}
 .lacts button.ghost{border-color:transparent;color:var(--mute);background:none;flex:none}
 </style>
-<section class="wrap" data-tab="sky">
+<section class="wrap logsec" data-tab="sky">
   <h2>Your sky log</h2>
   <p class="mute" style="margin-top:-6px">Each sunrise and sunset you rate is saved next to what the forecast said, so you can see how accurate the colour score is. The log is stored in this browser on this device only, so use Export to keep a copy.</p>
   <div id="log"></div>
@@ -589,6 +591,7 @@ let srcList=SOURCES;
 
 let place=store.get('place',{name:'Dublin',sub:'Ireland',lat:53.3498,lon:-6.2603});
 let imperial=store.get('imperial',false);
+let showLogs=store.get('showlogs',false);document.body.classList.toggle('nolog',!showLogs);
 const off=new Set(store.get('off',[]));
 let range=72, results=[], tz=0, sun=null, horizon={rise:null,set:null}, az={rise:90,set:270}, loadId=0;
 
@@ -1769,7 +1772,10 @@ function renderHome(){const el=$('#home');if(!el||!window.SunCalc)return;ensureT
 function openSettings(){const d=$('#settings');
   $('#setviews').innerHTML=HVIEWS.map(([k,n,t])=>`<label class="sv${k===homeView?' on':''}"><input type="radio" name="hview" value="${k}"${k===homeView?' checked':''}><span><b>${n}</b><small>${t}</small></span></label>`).join('');
   $('#setunits').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.u==='f')===imperial)));
+  $('#setlog').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l==='1')===showLogs)));
   d.showModal()}
+$('#setlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLogs=b.dataset.l==='1';store.set('showlogs',showLogs);
+  document.body.classList.toggle('nolog',!showLogs);$('#setlog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('#setbtn').addEventListener('click',openSettings);
 $('#credbtn').addEventListener('click',()=>$('#credits').showModal());$('#credclose').addEventListener('click',()=>$('#credits').close());$('#credits').addEventListener('click',e=>{if(e.target.id==='credits')$('#credits').close()});
 $('#setclose').addEventListener('click',()=>$('#settings').close());
