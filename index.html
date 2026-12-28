@@ -87,6 +87,7 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
   <div class="sethead"><h2 id="settitle">Settings</h2><button id="setclose" class="ib2" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <h3>Home view</h3><div id="setviews" role="radiogroup" aria-label="Home view"></div>
   <h3>Your logs</h3><p class="mute" style="font-size:13px;margin:-4px 0 8px">Rate sunrises, sunsets and astro nights, to check the forecasts against what you saw.</p><div id="setlog" class="setseg"><button data-l="0" aria-pressed="true">Hidden</button><button data-l="1" aria-pressed="false">Shown</button></div>
+  <h3>Share ratings with testers</h3><p class="mute" style="font-size:13px;margin:-4px 0 8px">Your ratings help tune everyone's forecasts. Shared: the rating, the forecast, roughly where (to about 10 km) and when. No name or account. Turning it off removes the ones you've shared.</p><div id="setshare" class="setseg"><button data-s="1" aria-pressed="true">On</button><button data-s="0" aria-pressed="false">Off</button></div><p class="mute" id="poolinfo" style="font-size:13px;margin:8px 0 0"></p>
   <h3>Units</h3><div id="setunits" class="setseg"><button data-u="c" aria-pressed="true">°C, km/h</button><button data-u="f" aria-pressed="false">°F, mph</button></div>
   <p class="mute" style="font-size:13px;margin:14px 0 0">Saved on this device.</p>
 </div></dialog>
@@ -567,7 +568,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ok=x=>x!=null&&!isNaN(x);
 const med=a=>{a=a.filter(ok).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const store={get(k,d){try{const v=localStorage.getItem('wx.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wx.'+k,JSON.stringify(v))}catch{}}};
+const store={get(k,d){try{const v=localStorage.getItem('wx.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('wx.'+k,JSON.stringify(v))}catch{}if(k==='log'||k==='alog')try{queueShare()}catch{}}};
 
 /* Ireland/Europe-focused set. ids are tried in order until one works.
    maxH: only use this source for its first N hours (DMI hands over to ECMWF after ~2.5 days,
@@ -833,7 +834,8 @@ function skyEvent(u,kind){
     :cov<10?'Mostly clear sky, so there is little cloud to catch the colour.'
     :cov>85?'Solid upper cloud may mute the colours to a grey glow.'
     :score>=50?'Mid and high cloud to catch the light, with a fairly clear path for it.':'Some cloud to light up, but conditions are mixed.';
-  return {u,kind,score,min:Math.min(...sc),max:Math.max(...sc),n:sc.length,l,m,h,hz,hzs,base,w,wd,gu:med(recs.map(v=>v.gu)),w850,d850,w300,d300,why};
+  const cs=[calSky(score),calSky(Math.min(...sc)),calSky(Math.max(...sc))];
+  return {u,kind,raw:Math.round(score),score:cs[0],min:Math.min(...cs),max:Math.max(...cs),n:sc.length,l,m,h,hz,hzs,base,w,wd,gu:med(recs.map(v=>v.gu)),w850,d850,w300,d300,why};
 }
 
 /* ---------- render ---------- */
@@ -859,7 +861,7 @@ function savePred(e,x){
   const k=lkey(e.kind,e.u),o=log[k];
   if(o&&o.rating!=null)return;
   log[k]={u:e.u,kind:e.kind,tz,place:place.name,lat:+place.lat,lon:+place.lon,rating:null,
-    pred:{score:x.score,min:x.min,max:x.max,n:x.n,l:x.l,m:x.m,h:x.h,hz:x.hz,hzs:x.hzs,base:x.base,w:x.w,wd:x.wd,gu:x.gu,w850:x.w850,w300:x.w300},savedAt:Math.round(Date.now()/1000)};
+    pred:{score:x.score,raw:x.raw,min:x.min,max:x.max,n:x.n,l:x.l,m:x.m,h:x.h,hz:x.hz,hzs:x.hzs,base:x.base,w:x.w,wd:x.wd,gu:x.gu,w850:x.w850,w300:x.w300},savedAt:Math.round(Date.now()/1000)};
 }
 function pruneLog(){const cut=Date.now()/1000-3*86400;for(const k in log){const o=log[k];if(o.rating==null&&o.u<cut)delete log[k]}}
 function renderSky(){
@@ -884,7 +886,7 @@ function renderSky(){
     const km=imperial?['0–6,500 ft','6,500–20,000 ft','20,000 ft +','30/95/185 mi '+compass(dir)]:['0–2 km','2–6 km','6 km +','50/150/300 km '+compass(dir)];
     const hz3=x.hzs?`<div class="hz3">${x.hzs.map((v,i)=>`<div title="${imperial?[30,95,185][i]+' mi':HZKM[i]+' km'}: ${ok(v)?Math.round(v)+'%':'–'}"><i style="height:${ok(v)?Math.max(4,v):0}%"></i></div>`).join('')}</div>`:'<div class="bar"><i style="width:0"></i></div>';
     return `<div class="card ev${isPast?' past':''}"><h3><span>${title}</span><span class="mute">${day}</span></h3>
-      <div class="score"><b style="color:${gcol(x.score)}">${x.score}</b><span>${grade(x.score)}</span><span class="mute">${x.n} models: ${x.min}–${x.max}</span></div>
+      <div class="score"><b style="color:${gcol(x.score)}">${x.score}</b><span>${grade(x.score)}</span><span class="mute">${x.n} models: ${x.min}–${x.max}${ok(x.raw)&&x.raw!==x.score?` · tuned ${x.score>x.raw?'+':'−'}${Math.abs(x.score-x.raw)}`:''}</span></div>
       <div class="meter" role="img" aria-label="Colour score ${x.score} of 100, models range ${x.min} to ${x.max}"><i style="left:${x.min}%;width:${Math.max(1,x.max-x.min)}%"></i><u style="left:${x.score}%"></u></div>
       <div class="layers">${lay('High cloud',km[2],x.h)}${lay('Mid cloud',km[1],x.m)}${lay('Low cloud',km[0],x.l)}<div class="lay hz"><span>Toward sun<br><small class="mute">${km[3]}</small></span>${hz3}<b>${x.hzs?x.hzs.map(v=>ok(v)?Math.round(v):'–').join(' / ')+'%':'–'}</b></div></div>
       <div class="mute" style="font-size:14px">Estimated base of low cloud: ${H(x.base)}</div>
@@ -917,6 +919,7 @@ function renderLog(){
   $('#log').innerHTML=`<div class="card">
     <div class="lsum"><div><b>${L.length}</b><span>skies rated</span></div><div><b>${exact}%</b><span>right grade<br>${near}% within&nbsp;1</span></div><div><b>±${mae}</b><span>average gap<br>in points</span></div></div>
     <p class="ltrend">${esc(lean)}.</p>
+    <p class="ltrend">${esc(tuneNote(skyCal,'',skyCal?.lo!=null?`Colour scores are now nudged by up to ${Math.round(Math.max(Math.abs(skyCal.lo),Math.abs(skyCal.hi)))} points to match.`:''))}</p>
     <ul class="lrows" style="--c:2">${L.slice(0,30).map(o=>`<li><div class="ld"><b>${fdd(o)[0]}</b><span>${fdd(o)[1]} ${o.kind==='rise'?'sunrise':'sunset'}<br>${esc(o.place)}</span></div>${cell('Forecast',o.pred.score,'score '+o.pred.score)}${cell('You',o.rating)}</li>`).join('')}</ul>
     ${L.length>30?`<p class="mute">Showing the latest 30 of ${L.length}. Export includes them all.</p>`:''}
     <div class="lacts"><button id="lexp">Export</button><button id="lcopy">Copy</button><button id="lclr" class="ghost">Clear</button></div><p class="mute" id="lmsg" aria-live="polite" style="margin:8px 0 0"></p></div>`;
@@ -957,17 +960,18 @@ const T7T=['','Excellent','Excellent','Good','Good','Average','Average','Poor','
 function airAt(u){
   if(!air)return null;const o=air.map.get(u);if(!o)return null;const m=k=>med(o[k]||[]);
   const w850=m('wind_speed_850hPa'),w700=m('wind_speed_700hPa'),w500=m('wind_speed_500hPa'),w300=m('wind_speed_300hPa'),w250=m('wind_speed_250hPa'),w200=m('wind_speed_200hPa'),w10=m('wind_speed_10m');
-  let see=null,jet=null;
+  let see=null,seeRaw=null,jet=null;
   if(ok(w500)&&(ok(w250)||ok(w300))){
     jet=Math.max(...[w300,w250,w200].filter(ok));
     const top=ok(w250)?w250:w300,shear=(ok(w850)&&ok(w700)?Math.abs(w850-w700):0)+(ok(w700)?Math.abs(w700-w500):0)+Math.abs(w500-top);
     see=0.9+Math.max(0,jet-70)/70*0.7+shear/100*0.6+Math.max(0,(w10??0)-12)/20*0.3;
+    seeRaw=see;see=calSee(see);
   }
   const tcwv=m('total_column_integrated_water_vapour'),rh=Math.max(...['relative_humidity_700hPa','relative_humidity_500hPa','relative_humidity_300hPa'].map(m).filter(ok)),aod=m('aod');
   let tr=null;
   if(ok(tcwv)||isFinite(rh)){tr=100;if(ok(tcwv))tr-=clamp((tcwv-8)/22,0,1)*35;if(isFinite(rh))tr-=clamp((rh-50)/45,0,1)*35;if(ok(aod))tr-=clamp((aod-0.05)/0.3,0,1)*30;tr=Math.round(tr)}
   let t7=null;for(const d of [0,3600,-3600,5400,-5400]){const v=air.t7.get(u+d);if(v){t7=v;break}}
-  return {see,jet,tr,tcwv,rh:isFinite(rh)?rh:null,aod,t7};
+  return {see,seeRaw,jet,tr,tcwv,rh:isFinite(rh)?rh:null,aod,t7};
 }
 /* ---------- astro: clear sky during astronomical darkness ---------- */
 const clearCol=p=>p>=0.75?'#0b1d3a':p>=0.5?'#22406a':p>=0.25?'#3d5a80':p>0?'#6f8299':'#98a6b3';
@@ -1004,9 +1008,9 @@ function nightDetail(n){
   const score=Math.round(known.reduce((a,h)=>a+h.chance,0)/known.length*100);
   const dew=med(known.map(h=>h.spread));
   const clearH=hrs.filter(h=>h.chance!=null&&h.chance>=0.5),pool=clearH.length?clearH:hrs;
-  const see=med(pool.map(h=>h.air?.see)),tr=med(pool.map(h=>h.air?.tr)),jet=med(pool.map(h=>h.air?.jet)),tcwv=med(pool.map(h=>h.air?.tcwv)),aod=med(pool.map(h=>h.air?.aod));
+  const seeRaw=med(pool.map(h=>h.air?.seeRaw)),see=med(pool.map(h=>h.air?.see)),tr=med(pool.map(h=>h.air?.tr)),jet=med(pool.map(h=>h.air?.jet)),tcwv=med(pool.map(h=>h.air?.tcwv)),aod=med(pool.map(h=>h.air?.aod));
   const t7s=med(pool.map(h=>h.air?.t7?.seeing)),t7t=med(pool.map(h=>h.air?.t7?.transp));
-  return {see,tr,jet,tcwv,aod,t7s:ok(t7s)?Math.round(t7s):null,t7t:ok(t7t)?Math.round(t7t):null,hrs,known:known.length,score,best,bs,ill,moonFree:darkMoonless.length,moonFreeClear:darkMoonless.filter(h=>h.chance!=null&&h.chance>=0.5).length,
+  return {see,seeRaw,tr,jet,tcwv,aod,t7s:ok(t7s)?Math.round(t7s):null,t7t:ok(t7t)?Math.round(t7t):null,hrs,known:known.length,score,best,bs,ill,moonFree:darkMoonless.length,moonFreeClear:darkMoonless.filter(h=>h.chance!=null&&h.chance>=0.5).length,
     dew,t:Math.min(...known.map(h=>h.t).filter(ok)),w:med(known.map(h=>h.w)),cc:med(known.map(h=>h.cc)),models:med(known.map(h=>h.n)),rain:known.some(h=>ok(h.p)&&h.p>=0.2)};
 }
 
@@ -1021,7 +1025,7 @@ const t7Idx=v=>v?[0,0,0,1,1,2,2,3,4][v]:null;
 function saveNight(n,x,late){
   const k=akey(n),o=alog[k];if(o&&(logged(o)||!late&&n.start<=Date.now()/1000))return;
   alog[k]={key:n.key,start:n.start,end:n.end,tz,place:place.name,lat:+place.lat,lon:+place.lon,rating:o?.rating??null,late:!!late,
-    pred:{see:ok(x.see)?+x.see.toFixed(2):null,cls:ok(x.see)?seeIdx(x.see):null,t7:x.t7s??null,t7cls:t7Idx(x.t7s),tr:x.tr??null,t7t:x.t7t??null,jet:ok(x.jet)?Math.round(x.jet):null,tcwv:ok(x.tcwv)?Math.round(x.tcwv):null,aod:ok(x.aod)?+x.aod.toFixed(2):null,clear:x.score??null},savedAt:Math.round(Date.now()/1000)};
+    pred:{see:ok(x.see)?+x.see.toFixed(2):null,seeRaw:ok(x.seeRaw)?+x.seeRaw.toFixed(2):null,cls:ok(x.see)?seeIdx(x.see):null,t7:x.t7s??null,t7cls:t7Idx(x.t7s),tr:x.tr??null,t7t:x.t7t??null,jet:ok(x.jet)?Math.round(x.jet):null,tcwv:ok(x.tcwv)?Math.round(x.tcwv):null,aod:ok(x.aod)?+x.aod.toFixed(2):null,clear:x.score??null},savedAt:Math.round(Date.now()/1000)};
 }
 function pruneAlog(){const cut=Date.now()/1000-3*86400;for(const k in alog)if(!logged(alog[k])&&alog[k].end<cut)delete alog[k]}
 function seeRateRow(n){
@@ -1054,6 +1058,7 @@ function renderAlog(){
   $('#alog').innerHTML=`<div class="card">
     <div class="lsum"><div><b>${L.length}</b><span>seeing ratings${C.length?`<br>+${C.length} cloudy or misty`:''}</span></div><div><b>${pct(me)}</b><span>QCast right${me?`<br>${me.near}% within&nbsp;1`:''}</span></div><div><b>${pct(t7)}</b><span>7Timer right${t7?`<br>${t7.near}% within&nbsp;1`:'<br>no data yet'}</span></div></div>
     ${trend||cloudTxt?`<p class="ltrend">${esc([trend,cloudTxt].filter(Boolean).join(' '))}</p>`:''}
+    ${seeCal?.n?`<p class="ltrend">${esc(tuneNote(seeCal,'',seeCal.adj?`QCast's seeing is now adjusted ${seeCal.adj>0?'better':'worse'} by ${Math.abs(seeCal.adj).toFixed(1)}″ to match.`:'No adjustment needed so far.'))}</p>`:''}
     <ul class="lrows" style="--c:3">${A.slice(0,30).map(o=>`<li><div class="ld"><b>${fdd(o)[0]}</b><span>${fdd(o)[1]}<br>${esc(o.place)}</span></div>${o.sky
       ?`<div class="lc"><span class="lk">Forecast</span><span class="lv">${o.pred?.clear!=null?o.pred.clear+'%':'–'}</span><span class="lx">chance clear</span></div><div class="lc"><span class="lk">7Timer</span><span class="lv"><span class="mute">–</span></span></div><div class="lc"><span class="lk">You</span><span class="lv" style="color:var(--mute)">${SKY[o.sky]}</span></div>`
       :`${cell('QCast',o.pred?.cls,o.pred?.see!=null?'~'+o.pred.see.toFixed(1)+'″':'')}${cell('7Timer',o.pred?.t7cls)}${cell('You',o.rating)}`}</li>`).join('')}</ul>
@@ -1067,6 +1072,53 @@ function acsv(){
   return [cols.join(',')].concat(Object.values(alog).filter(logged).sort((a,b)=>a.start-b.start).map(o=>{const p=o.pred||{};
     return [o.key,o.place,o.lat,o.lon,iso(o.start),iso(o.end),p.see,p.cls!=null?SR[p.cls]:'',p.t7,p.t7cls!=null?SR[p.t7cls]:'',p.tr,p.t7t,p.jet,p.tcwv,p.aod,p.clear,o.rating!=null?SR[o.rating]:'',o.sky?SKY[o.sky]:'',o.late?'yes':'no'].map(q).join(',')})).join('\n');
 }
+/* ---------- learning from ratings: yours and other testers' ----------
+   Each rating is compared with the raw forecast. The average gap (shrunk towards
+   zero until there are enough ratings) is taken off future forecasts. Your own
+   ratings count most, other testers' nearby ones next, those far away least. */
+const DEV=store.get('dev',null)||(()=>{const d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');store.set('dev',d);return d})();
+let shareOn=store.get('share',true),pool=store.get('pool',null),myHash='',skyCal=null,seeCal=null;
+crypto.subtle?.digest('SHA-256',new TextEncoder().encode(DEV)).then(b=>{myHash=Array.from(new Uint8Array(b).slice(0,4),x=>x.toString(16).padStart(2,'0')).join('');fitAll()}).catch(()=>{});
+const SEEREP=[1.1,1.55,2.1,2.7,3.4];
+const kmApart=(a,b)=>{const R=Math.PI/180,h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const poolW=x=>kmApart(x,place)<75?0.6:0.3;
+const others=kind=>(pool?.rows||[]).filter(x=>x.kind===kind&&x.d!==myHash&&ok(x.p)&&ok(x.r));
+function shrink(S,f){let w=0,g=0;for(const x of S)if(!f||f(x.p)){w+=x.w;g+=x.w*x.g}return {w,adj:w?g/(w+4):0}}
+function fitAll(){
+  const sky=[...Object.values(log).filter(o=>o.rating!=null).map(o=>({p:o.pred.raw??o.pred.score,r:o.rating,w:1})),...others('sky').map(x=>({p:x.p,r:x.r,w:poolW(x)}))].map(x=>({...x,g:x.p-x.r}));
+  const lo=shrink(sky,p=>p<50),hi=shrink(sky,p=>p>=50);
+  skyCal=sky.length>=3?{lo:clamp(lo.adj,-35,35),hi:clamp(hi.adj,-35,35),n:sky.length,mine:sky.filter(x=>x.w===1).length}:{n:sky.length,mine:sky.filter(x=>x.w===1).length};
+  const see=[...Object.values(alog).filter(o=>o.rating!=null&&ok(o.pred?.seeRaw??o.pred?.see)).map(o=>({p:o.pred.seeRaw??o.pred.see,r:o.rating,w:1})),...others('see').map(x=>({p:x.p,r:x.r,w:poolW(x)}))].map(x=>({...x,g:x.p-SEEREP[x.r]}));
+  const sa=shrink(see);seeCal={adj:see.length>=3?clamp(sa.adj,-1.2,1.2):0,n:see.length,mine:see.filter(x=>x.w===1).length};
+}
+function calSky(p){if(!ok(p)||!skyCal||skyCal.lo==null)return Math.round(p);const t=clamp((p-25)/50,0,1);return clamp(Math.round(p-(skyCal.lo*(1-t)+skyCal.hi*t)),0,100)}
+const calSee=a=>ok(a)&&seeCal?.adj?Math.max(0.6,a-seeCal.adj):a;
+function tuneNote(cal,unit,fmt){if(!cal||!cal.n)return '';const o=cal.n-cal.mine,who=o?`${cal.mine} of yours and ${o} from other testers`:`${cal.n} of yours`;
+  return `Learning from ${cal.n} rating${cal.n>1?'s':''} (${who}). ${cal.n<3?'Forecasts start adjusting after 3.':fmt}`}
+/* sharing: rating, raw forecast, rough place (about 10 km) and time; no names */
+const RAPI=PX+'/r';
+const r1=v=>Math.round(v*10)/10;
+function shareRows(){const out={};if(!shareOn)return out;
+  for(const [k,o] of Object.entries(log))if(o.rating!=null)out['s|'+k]={kind:'sky',lat:r1(o.lat),lon:r1(o.lon),t:o.u,ev:o.kind,p:o.pred.raw??o.pred.score,r:o.rating};
+  for(const [k,o] of Object.entries(alog)){if(o.rating!=null&&ok(o.pred?.seeRaw??o.pred?.see))out['a|'+k]={kind:'see',lat:r1(o.lat),lon:r1(o.lon),t:o.start,p:o.pred.seeRaw??o.pred.see,r:o.rating};
+    else if(o.sky)out['a|'+k]={kind:'cloud',lat:r1(o.lat),lon:r1(o.lon),t:o.start,p:o.pred?.clear??null,s:o.sky}}
+  return out}
+let shareT=null,sent=store.get('sent',{});
+function queueShare(){fitAll();clearTimeout(shareT);shareT=setTimeout(syncShare,1500)}
+async function syncShare(){
+  const want=shareRows(),rows=[];
+  for(const [k,v] of Object.entries(want)){const h=JSON.stringify(v);if(sent[k]!==h)rows.push({k,...v})}
+  for(const k in sent)if(!(k in want))rows.push({k,del:1});
+  if(!rows.length)return;
+  try{const res=await fetch(RAPI,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({dev:DEV,rows:rows.slice(0,200)})});
+    if(!res.ok)return;for(const x of rows.slice(0,200)){if(x.del)delete sent[x.k];else sent[x.k]=JSON.stringify(want[x.k])}
+    try{localStorage.setItem('wx.sent',JSON.stringify(sent))}catch{}if(rows.length>200)setTimeout(syncShare,500)}catch{}
+}
+async function fetchPool(){
+  try{const res=await fetch(RAPI,{cache:'no-store'});if(!res.ok)return;const j=await res.json();if(!Array.isArray(j.rows))return;
+    pool={rows:j.rows,people:j.people||0,at:Date.now()};try{localStorage.setItem('wx.pool',JSON.stringify(pool))}catch{}fitAll();if(sun)renderAll()}catch{}
+}
+fitAll();
 const nlabel=s=>s>=70?'Clear':s>=45?'Partly clear':s>=20?'Breaks possible':'Cloudy';
 const dur=s=>`${Math.floor(s/3600)}h ${String(Math.round(s%3600/60)).padStart(2,'0')}m`;
 function renderAstro(){
@@ -1773,7 +1825,11 @@ function openSettings(){const d=$('#settings');
   $('#setviews').innerHTML=HVIEWS.map(([k,n,t])=>`<label class="sv${k===homeView?' on':''}"><input type="radio" name="hview" value="${k}"${k===homeView?' checked':''}><span><b>${n}</b><small>${t}</small></span></label>`).join('');
   $('#setunits').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.u==='f')===imperial)));
   $('#setlog').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l==='1')===showLogs)));
+  $('#setshare').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.s==='1')===shareOn)));
+  const n=(pool?.rows||[]).filter(x=>x.kind!=='cloud').length;$('#poolinfo').textContent=pool?`Testers have shared ${n} rating${n===1?'':'s'} so far${pool.people?`, from ${pool.people} ${pool.people===1?'person':'people'}`:''}.`:'';
   d.showModal()}
+$('#setshare').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shareOn=b.dataset.s==='1';store.set('share',shareOn);
+  $('#setshare').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncShare()});
 $('#setlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLogs=b.dataset.l==='1';store.set('showlogs',showLogs);
   document.body.classList.toggle('nolog',!showLogs);$('#setlog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('#setbtn').addEventListener('click',openSettings);
@@ -1822,7 +1878,7 @@ $('#geo').addEventListener('click',()=>{if(!navigator.geolocation){alert('Locati
   navigator.geolocation.getCurrentPosition(p=>{place={name:'Your location',sub:'',gps:1,lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};store.set('place',place);$('#geo').classList.remove('busy');load();namePlace()},
     ()=>{$('#geo').classList.remove('busy');alert('Could not get your location.')},{timeout:10000})});
 setInterval(()=>{if(results.some(r=>r.state==='ok'))renderAll()},5*60e3);
-load();namePlace();
+load();namePlace();fetchPool();setTimeout(syncShare,4000);
 }
 </script>
 </body>
