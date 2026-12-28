@@ -625,7 +625,18 @@ const arrow=d=>ok(d)?`<svg class="arr" viewBox="0 0 16 16" style="transform:rota
 /* ---------- fetching ---------- */
 const VARS='temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
 const UPPER=',wind_speed_850hPa,wind_direction_850hPa,wind_speed_300hPa,wind_direction_300hPa';
-async function getJSON(u){const r=await fetch(u);let j=null;try{j=await r.json()}catch{}if(!r.ok||j?.error)throw new Error(j?.reason||('HTTP '+r.status));return j}
+/* QCast data worker on Cloudflare keeps shared short-lived copies of forecasts and data files.
+   If it can't be reached, everything is fetched directly instead. */
+const PX='https://qcast-data.trevorquinnphotography.workers.dev',GHB='https://raw.githubusercontent.com/trevorquinnphotography/';
+const PXH=/^https:\/\/((api|air-quality-api|marine-api|geocoding-api)\.open-meteo\.com|api\.met\.no|openaccess\.pf\.api\.met\.ie|www\.met\.ie|www\.7timer\.info|api\.bigdatacloud\.net)\//;
+let pxOK=null;
+const pxURL=u=>u.startsWith(GHB)?PX+'/gh/'+u.slice(GHB.length):PXH.test(u)?PX+'/p?u='+encodeURIComponent(u):null;
+async function xfetch(u){const pu=pxOK!==false&&pxURL(u);
+  if(pu){try{const r=await fetch(pu);if(r.headers.get('X-QCast')&&r.status<500&&r.status!==403){pxOK=true;return r}}catch{}pxOK=false}
+  return fetch(u)}
+/* for map images: only once the worker has answered */
+const imgURL=u=>pxOK===true&&u.startsWith(GHB)?PX+'/gh/'+u.slice(GHB.length):u;
+async function getJSON(u){const r=await xfetch(u);let j=null;try{j=await r.json()}catch{}if(!r.ok||j?.error)throw new Error(j?.reason||('HTTP '+r.status));return j}
 async function fetchOM(s,lat,lon){
   let last;
   for(const id of s.ids||[s.id]){try{return await fetchOM1(s,id,lat,lon)}catch(e){last=e}}
@@ -645,7 +656,7 @@ async function fetchOM1(s,id,lat,lon){
 /* Met Éireann point forecast (XML). HARMONIE for 0–54 h, ECMWF after that, so only the first 54 h are used. */
 const meCat=s=>{s=(s||'').toLowerCase();return /thunder/.test(s)?'storm':/snow|sleet/.test(s)?'snow':/drizzle/.test(s)?'drizzle':/rain/.test(s)?'rain':/fog/.test(s)?'fog':/partly|lightcloud/.test(s)?'partly':/cloud/.test(s)?'cloudy':/sun|clear/.test(s)?'clear':null};
 async function fetchMetIE(s,lat,lon){
-  const r=await fetch(`https://openaccess.pf.api.met.ie/metno-wdb2ts/locationforecast?lat=${(+lat).toFixed(4)};long=${(+lon).toFixed(4)}`);
+  const r=await xfetch(`https://openaccess.pf.api.met.ie/metno-wdb2ts/locationforecast?lat=${(+lat).toFixed(4)};long=${(+lon).toFixed(4)}`);
   if(!r.ok)throw new Error('HTTP '+r.status);
   const doc=new DOMParser().parseFromString(await r.text(),'application/xml');
   const times=[...doc.getElementsByTagName('time')];if(!times.length)throw new Error('No data');
@@ -673,7 +684,7 @@ async function fetchMetIE(s,lat,lon){
 /* Met Éireann warnings (required by their licence when showing their data publicly) */
 let warns=null;
 async function fetchWarnings(){
-  try{const r=await fetch('https://www.met.ie/Open_Data/json/warning_IRELAND.json');if(!r.ok)throw 0;const j=await r.json();warns={ok:true,list:(Array.isArray(j)?j:j.warnings||[])}}
+  try{const r=await xfetch('https://www.met.ie/Open_Data/json/warning_IRELAND.json');if(!r.ok)throw 0;const j=await r.json();warns={ok:true,list:(Array.isArray(j)?j:j.warnings||[])}}
   catch{warns={ok:false,list:[]}}
   renderWarnings();
 }
@@ -1275,7 +1286,7 @@ let radarSrc='';
 async function radarPast(){
   if(nearIreland(+place.lat,+place.lon)){try{
     const j=await getJSON(ME_RADAR+'index.json?m='+Math.floor(Date.now()/60e3)),fr=j.frames||[];
-    if(fr.length&&Date.now()/1000-fr[fr.length-1].t<45*60){radarSrc='me';return fr.map(f=>({t:f.t,kind:'obs',badge:'Radar',op:.9,make:()=>L.imageOverlay(ME_RADAR+f.url,j.bounds,{zIndex:5})}))}
+    if(fr.length&&Date.now()/1000-fr[fr.length-1].t<45*60){radarSrc='me';return fr.map(f=>({t:f.t,kind:'obs',badge:'Radar',op:.9,make:()=>L.imageOverlay(imgURL(ME_RADAR+f.url),j.bounds,{zIndex:5})}))}
   }catch{}}
   try{const j=await getJSON('https://api.rainviewer.com/public/weather-maps.json');radarSrc='rv';
     return (j.radar?.past||[]).map(f=>({t:f.time,kind:'obs',badge:'Radar',op:.8,make:()=>L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{maxNativeZoom:7,maxZoom:10,zIndex:5})}))}catch{radarSrc='';return []}
@@ -1293,7 +1304,7 @@ async function modelData(){
   if(ix.frames[ix.frames.length-1].t<Date.now()/1000+6*3600)return null;
   return ix;
 }
-const mFrame=(ix,f,key,kind,badge,op)=>({t:f.t,kind,badge,op,src:'model',pts:key==='wind'?f.pts:null,make:()=>L.imageOverlay(MODEL+f[key],ix.bounds,{zIndex:5})});
+const mFrame=(ix,f,key,kind,badge,op)=>({t:f.t,kind,badge,op,src:'model',pts:key==='wind'?f.pts:null,make:()=>L.imageOverlay(imgURL(MODEL+f[key]),ix.bounds,{zIndex:5})});
 /* Wind numbers: strongest gust (or average wind if no gust) on a 0.1° grid, one small file per hour */
 const PTS={};
 const ptsGet=u=>PTS[u]||(PTS[u]=getJSON(MODEL+u).catch(()=>{delete PTS[u];return null}));
