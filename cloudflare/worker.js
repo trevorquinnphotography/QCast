@@ -83,7 +83,10 @@ export default {
     if (!res) {
       let up;
       try {
-        up = await fetch(target, { headers: { 'User-Agent': UA, 'Accept': '*/*' }, cf: { cacheTtl: ttl, cacheEverything: true } });
+        // only good answers are kept; a refusal ("too many requests") is never saved
+        const get = () => fetch(target, { headers: { 'User-Agent': UA, 'Accept': '*/*' }, cf: { cacheTtlByStatus: { '200-299': ttl, '300-599': 0 }, cacheEverything: true } });
+        up = await get();
+        for (let i = 0; i < 2 && up.status === 429; i++) { await new Promise(z => setTimeout(z, 600 + Math.random() * 800)); up = await get(); }
       } catch (e) {
         return new Response('Upstream unreachable', { status: 502, headers: cors });
       }

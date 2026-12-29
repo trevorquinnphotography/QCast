@@ -607,7 +607,7 @@ let place=store.get('place',{name:'Dublin',sub:'Ireland',lat:53.3498,lon:-6.2603
 let imperial=store.get('imperial',false);
 let showLogs=store.get('showlogs',false);document.body.classList.toggle('nolog',!showLogs);
 const off=new Set(store.get('off',[]));
-let range=72, results=[], tz=0, sun=null, horizon={rise:null,set:null}, az={rise:90,set:270}, loadId=0;
+let skyFail=false, range=72, results=[], tz=0, sun=null, horizon={rise:null,set:null}, az={rise:90,set:270}, loadId=0;
 
 /* ---------- units ---------- */
 const T=c=>ok(c)?Math.round(imperial?c*9/5+32:c):'–';
@@ -648,7 +648,12 @@ const PX='https://qcast-data.trevorquinnphotography.workers.dev',GHB='https://ra
 const PXH=/^https:\/\/((api|air-quality-api|marine-api|geocoding-api)\.open-meteo\.com|api\.met\.no|openaccess\.pf\.api\.met\.ie|www\.met\.ie|www\.7timer\.info|api\.bigdatacloud\.net)\//;
 let pxOK=null;
 const pxURL=u=>u.startsWith(GHB)?PX+'/gh/'+u.slice(GHB.length):PXH.test(u)?PX+'/p?u='+encodeURIComponent(u):null;
-async function xfetch(u){const pu=pxOK!==false&&pxURL(u);
+/* Open-Meteo refuses too many requests at the same moment, so at most 4 go at once */
+let omBusy=0;const omWait=[];
+async function omSlot(){if(omBusy>=4)await new Promise(z=>omWait.push(z));omBusy++}
+function omDone(){omBusy--;omWait.shift()?.()}
+async function xfetch(u){if(/open-meteo\.com\//.test(u)){await omSlot();try{return await xfetch0(u)}finally{omDone()}}return xfetch0(u)}
+async function xfetch0(u){const pu=pxOK!==false&&pxURL(u);
   if(pu){try{const r=await fetch(pu);if(r.headers.get('X-QCast')&&r.status<500&&r.status!==403){pxOK=true;return r}}catch{}pxOK=false}
   return fetch(u)}
 /* for map images: only once the worker has answered */
@@ -656,6 +661,8 @@ const imgURL=u=>pxOK===true&&u.startsWith(GHB)?PX+'/gh/'+u.slice(GHB.length):u;
 async function getJSON(u,tries=3){const r=await xfetch(u);let j=null;try{j=await r.json()}catch{}
   /* Open-Meteo limits simultaneous requests: wait a moment and try again */
   if((r.status===429||/concurrent/i.test(j?.reason||''))&&tries>1){await new Promise(z=>setTimeout(z,500+Math.random()*900));return getJSON(u,tries-1)}
+  /* still refused through the worker (it may be holding on to the refusal): ask directly instead */
+  if((r.status===429||/concurrent/i.test(j?.reason||''))&&r.headers.get('X-QCast')){try{const d=await fetch(u),dj=await d.json();if(d.ok&&!dj?.error)return dj}catch{}}
   if(!r.ok||j?.error)throw new Error(j?.reason||('HTTP '+r.status));return j}
 async function fetchOM(s,lat,lon){
   let last;
@@ -773,7 +780,9 @@ async function load(){
   renderWarnings();if(!warns)fetchWarnings();
   mapsMove();
   air=null;fetchAir(lat,lon).then(x=>{if(id!==loadId)return;air=x;renderAll()}).catch(()=>{});
-  fetchSky(lat,lon).then(x=>{if(id!==loadId)return;tz=x.tz;sun=x;renderAll()}).catch(()=>{});
+  const sky=(n=0)=>fetchSky(lat,lon).then(x=>{if(id!==loadId)return;tz=x.tz;sun=x;renderAll()}).catch(()=>{if(id!==loadId)return;
+    if(n<3)setTimeout(()=>sky(n+1),2000*(n+1));else{skyFail=true;renderSky()}});
+  skyFail=false;sky();
   srcList.forEach((s,i)=>{const t0=performance.now();
     (s.kind==='metno'?fetchMET(lat,lon):s.kind==='met'?fetchMetIE(s,lat,lon):fetchOM(s,lat,lon))
       .then(d=>{if(id!==loadId)return;results[i]={s,state:'ok',ms:Math.round(performance.now()-t0),...d};renderAll()})
@@ -878,7 +887,7 @@ function savePred(e,x){
 }
 function pruneLog(){const cut=Date.now()/1000-3*86400;for(const k in log){const o=log[k];if(o.rating==null&&o.u<cut)delete log[k]}}
 function renderSky(){
-  if(!sun){$('#skycards').innerHTML='<div class="card mute">Loading sunrise and sunset…</div>';$('#week').innerHTML='';return}
+  if(!sun){$('#skycards').innerHTML=skyFail?'<div class="card mute">Couldn\'t load sunrise and sunset times. <button class="lbtn" id="skyretry">Try again</button></div>':'<div class="card mute">Loading sunrise and sunset…</div>';$('#week').innerHTML='';return}
   const now=Date.now()/1000;
   const evs=[];sun.rise.forEach((u,i)=>{evs.push({u,kind:'rise'});evs.push({u:sun.set[i],kind:'set'})});
   evs.sort((a,b)=>a.u-b.u);
@@ -1873,7 +1882,7 @@ let touched=false;const t0=Date.now();for(const ev of ['touchstart','wheel','key
 const holdTop=()=>{if(!touched&&Date.now()-t0<15000){if(scrollY>0&&scrollY<400)scrollTo(0,0);requestAnimationFrame(holdTop)}};holdTop();
 /* ---------- events ---------- */
 $('#srcs').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?off.delete(id):off.add(id);store.set('off',[...off]);renderAll()});
-$('#skycards').addEventListener('click',e=>{const b=e.target.closest('button[data-rate]');if(b)rate(b.dataset.rate,+b.dataset.v)});
+$('#skycards').addEventListener('click',e=>{if(e.target.closest('#skyretry')){load();return}const b=e.target.closest('button[data-rate]');if(b)rate(b.dataset.rate,+b.dataset.v)});
 let clrArmed=false;
 $('#log').addEventListener('click',async e=>{const id=e.target.id,msg=$('#lmsg');
   if(id==='lexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='qcast-sky-log.csv';document.body.appendChild(a);a.click();a.remove()}
