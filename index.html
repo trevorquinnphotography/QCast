@@ -652,7 +652,7 @@ const pxURL=u=>u.startsWith(GHB)?PX+'/gh/'+u.slice(GHB.length):PXH.test(u)?PX+'/
 let omBusy=0;const omWait=[];
 async function omSlot(){if(omBusy>=4)await new Promise(z=>omWait.push(z));omBusy++}
 function omDone(){omBusy--;omWait.shift()?.()}
-async function xfetch(u){if(/open-meteo\.com\//.test(u)){await omSlot();try{return await xfetch0(u)}finally{omDone()}}return xfetch0(u)}
+async function xfetch(u){if(/open-meteo\.com\//.test(u)){await omSlot();try{return await Promise.race([xfetch0(u),new Promise((_,no)=>setTimeout(()=>no(new Error('Open-Meteo did not answer')),20000))])}finally{omDone()}}return xfetch0(u)}
 async function xfetch0(u){const pu=pxOK!==false&&pxURL(u);
   if(pu){try{const r=await fetch(pu);if(r.headers.get('X-QCast')&&r.status<500&&r.status!==403){pxOK=true;return r}}catch{}pxOK=false}
   return fetch(u)}
@@ -754,8 +754,14 @@ async function fetchSky(lat,lon){
   const path=(async()=>{try{let j=await getJSON(`${b}&latitude=${pts.map(p=>p[0]).join(',')}&longitude=${pts.map(p=>p[1]).join(',')}&hourly=cloud_cover_low`);if(!Array.isArray(j))j=[j];
     const mk=off=>{const m=new Map();j[off].hourly.time.forEach((u,i)=>m.set(u,HZKM.map((_,n)=>j[off+n]?.hourly.cloud_cover_low[i]??null)));return m};
     return [mk(0),mk(HZKM.length)]}catch{return [null,null]}})();
-  const [obs,[hr,hs]]=await Promise.all([getJSON(`${b}&latitude=${lat}&longitude=${lon}&daily=sunrise,sunset`),path]);
-  return {tz:obs.utc_offset_seconds,rise:obs.daily.sunrise,set:obs.daily.sunset,hRise:hr,hSet:hs};
+  /* the time zone comes from Open-Meteo if it answers within 5 s, otherwise from the phone.
+     Sunrise and sunset are worked out here, so they show even when Open-Meteo is down. */
+  const obs=Promise.race([getJSON(`${b}&latitude=${lat}&longitude=${lon}&daily=sunrise,sunset`).catch(()=>null),new Promise(z=>setTimeout(()=>z(null),5000))]);
+  const [o,[hr,hs]]=await Promise.all([obs,path]);
+  const tz=ok(o?.utc_offset_seconds)?o.utc_offset_seconds:-new Date().getTimezoneOffset()*60;
+  const t0=Math.floor((Date.now()/1000+tz)/86400)*86400-tz,rise=[],set=[];
+  for(let d=0;d<7;d++){const x=SunCalc.getTimes(new Date((t0+d*86400+12*3600)*1000),lat,lon),f=v=>v&&!isNaN(v)?Math.round(v/1000):null;rise.push(f(x.sunrise));set.push(f(x.sunset))}
+  return {tz,rise,set,hRise:hr,hSet:hs};
 }
 
 /* name a GPS position: town or area, then county or region */
@@ -889,7 +895,7 @@ function pruneLog(){const cut=Date.now()/1000-3*86400;for(const k in log){const 
 function renderSky(){
   if(!sun){$('#skycards').innerHTML=skyFail?'<div class="card mute">Couldn\'t load sunrise and sunset times. <button class="lbtn" id="skyretry">Try again</button></div>':'<div class="card mute">Loading sunrise and sunset…</div>';$('#week').innerHTML='';return}
   const now=Date.now()/1000;
-  const evs=[];sun.rise.forEach((u,i)=>{evs.push({u,kind:'rise'});evs.push({u:sun.set[i],kind:'set'})});
+  const evs=[];sun.rise.forEach((u,i)=>{if(u)evs.push({u,kind:'rise'});if(sun.set[i])evs.push({u:sun.set[i],kind:'set'})});
   evs.sort((a,b)=>a.u-b.u);
   /* save the latest forecast for every event still ahead (frozen once it passes) */
   for(const e of evs)if(e.u>now){const x=skyEvent(e.u,e.kind);if(x)savePred(e,x)}
