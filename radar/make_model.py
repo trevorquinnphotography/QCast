@@ -122,12 +122,32 @@ def ints(a):
     return [int(x) for x in np.rint(np.nan_to_num(a, nan=0)).ravel()]
 
 
+_TEX = {}
+def cloud_texture(shape):
+    """Fixed patchy noise, 0..1 and evenly spread, with blobs a few km to ~40 km across."""
+    if shape not in _TEX:
+        rng = np.random.default_rng(7)
+        h, w = shape
+        acc = np.zeros(shape, np.float32)
+        for div, wt in ((40, 1.0), (16, 0.6), (7, 0.35), (3, 0.2)):
+            small = rng.random((max(2, h // div), max(2, w // div))).astype(np.float32)
+            acc += wt * np.asarray(Image.fromarray(small).resize((w, h), Image.BICUBIC), np.float32)
+        r = np.empty(acc.size, np.float32)
+        r[np.argsort(acc, axis=None)] = np.linspace(0, 1, acc.size, dtype=np.float32)
+        _TEX[shape] = r.reshape(shape)
+    return _TEX[shape]
+
+
 def layered_cloud_img(low, mid, high):
     """Low and mid cloud solid white, thin high cloud as a faint veil, so the map
     looks like what a satellite (and a photographer) sees rather than one total."""
     lm = np.nan_to_num(np.maximum(low, mid), nan=0.0)
     hi = np.nan_to_num(high, nan=0.0)
-    a1 = np.clip((lm - 12) / 88, 0, 1) ** 1.3          # 0..1
+    # Partial cover drawn as broken cloud: 60% cover = 60% of the area white, in
+    # cloud-sized patches, instead of a 60% grey wash over everything.
+    n = cloud_texture(lm.shape)
+    a1 = np.clip(((lm / 100) - n) / 0.06 + 0.5, 0, 1) * (0.78 + 0.2 * np.clip((lm - 70) / 30, 0, 1))
+    a1 = np.where(lm < 8, 0, a1)
     a2 = np.clip((hi - 20) / 80, 0, 1) ** 1.2 * 0.38   # high cloud never more than a veil
     a = a1 + a2 * (1 - a1)
     g1 = 252 - np.clip((lm - 85) / 15, 0, 1) * 36       # thick low/mid cloud a little greyer
@@ -198,7 +218,7 @@ def main():
         print("no complete ICON-EU run found")
         return
     run_id = run.strftime("%Y%m%d%H")
-    if old.get("run") == run_id and old.get("v") == 4:
+    if old.get("run") == run_id and old.get("v") == 5:
         print(f"run {run_id} already done")
         return
     print(f"processing ICON-EU run {run_id}")
@@ -257,7 +277,7 @@ def main():
     if not frames:
         print("nothing made")
         return
-    index = {"v": 4, "run": run_id, "generated": int(time.time()), "bounds": [[SOUTH, WEST], [NORTH, EAST]],
+    index = {"v": 5, "run": run_id, "generated": int(time.time()), "bounds": [[SOUTH, WEST], [NORTH, EAST]],
              "pts": {"n": NORTH, "w": WEST, "step": PSTEP, "rows": int(plat.shape[0]), "cols": int(plat.shape[1])},
              "frames": frames,
              "credit": "Forecast: Deutscher Wetterdienst (DWD) ICON-EU open data (CC BY 4.0), rendered by QCast"}
