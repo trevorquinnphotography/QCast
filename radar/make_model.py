@@ -198,7 +198,7 @@ def main():
         print("no complete ICON-EU run found")
         return
     run_id = run.strftime("%Y%m%d%H")
-    if old.get("run") == run_id and old.get("v") == 3:
+    if old.get("run") == run_id and old.get("v") == 4:
         print(f"run {run_id} already done")
         return
     print(f"processing ICON-EU run {run_id}")
@@ -257,7 +257,7 @@ def main():
     if not frames:
         print("nothing made")
         return
-    index = {"v": 3, "run": run_id, "generated": int(time.time()), "bounds": [[SOUTH, WEST], [NORTH, EAST]],
+    index = {"v": 4, "run": run_id, "generated": int(time.time()), "bounds": [[SOUTH, WEST], [NORTH, EAST]],
              "pts": {"n": NORTH, "w": WEST, "step": PSTEP, "rows": int(plat.shape[0]), "cols": int(plat.shape[1])},
              "frames": frames,
              "credit": "Forecast: Deutscher Wetterdienst (DWD) ICON-EU open data (CC BY 4.0), rendered by QCast"}
