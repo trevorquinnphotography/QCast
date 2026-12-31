@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QCast user guide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3a66">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0c141c);--card:light-dark(#fff,#15202b);--ink:light-dark(#122230,#e6edf3);--mute:light-dark(#5b6b78,#93a4b2);--line:light-dark(#dde5ec,#24313d);--sky:#0b3a66;--acc:#ff8a3d;--good:#2fa36b;--warn:#e0a526;--bad:#d9534f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+a{color:light-dark(#14588f,#7fb8ec)}
+header{position:sticky;top:0;z-index:5;background:var(--sky);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 10px;box-shadow:0 2px 10px #0003}
+.bar{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:800;border:1px solid #ffffff44;border-radius:999px;padding:8px 14px 8px 10px;min-height:44px}
+.back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bar h1{font-size:18px;margin:0;font-weight:800;flex:1}
+main{max-width:1000px;margin:0 auto;padding:18px 16px calc(60px + env(safe-area-inset-bottom))}
+.intro{font-size:17px;max-width:680px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+nav.toc a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}
+section{margin-top:38px}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px;padding-top:8px;border-top:3px solid var(--acc);display:inline-block}
+h3{font-size:19px;margin:26px 0 6px}
+p,li{max-width:680px}
+ul{padding-left:20px}li{margin:4px 0}
+b{font-weight:800}
+.row{display:grid;gap:22px;align-items:start;margin-top:14px}
+@media (min-width:760px){.row{grid-template-columns:300px 1fr}.row.flip{grid-template-columns:1fr 300px}.row.flip figure{order:2}}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;max-width:280px;margin:0 auto;border-radius:22px;border:6px solid #1b2733;box-shadow:0 10px 30px #0003;background:#1b2733}
+figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+.tip{background:light-dark(#fff4e8,#2a2016);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;margin:14px 0;max-width:680px}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.scale span{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;color:#fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;max-width:680px;margin:10px 0}
+dt{font-weight:800}dd{margin:0;color:var(--ink)}
+.mute{color:var(--mute)}
+.top{display:inline-block;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="back" href="./" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>QCast</a>
+  <h1>User guide</h1>
+</div></header>
+<main>
+<p class="intro">QCast is a weather app made for photographers. It reads many forecast models at once, shows where they agree, and turns them into the things you care about: will the sunset light up, will the sky be clear for stars, where will the moon rise, and what is the tide doing. This guide goes through every screen.</p>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#start">Getting started</a><a href="#home">Home</a><a href="#weather">Weather</a><a href="#sky">Sunrise &amp; sunset</a><a href="#tides">Tides</a><a href="#astro">Astro</a><a href="#moon">Moon</a><a href="#logs">Ratings &amp; logs</a><a href="#settings">Settings</a><a href="#faq">Questions</a>
+</nav>
+
+<section id="start">
+<h2>Getting started</h2>
+<h3>Your location</h3>
+<p>The first time you open QCast it asks to use your location, and then shows the forecast for where you are, by name (for example "Greystones, Wicklow"). It checks again each time you open the app, and updates if you've moved more than about 1.5 km.</p>
+<ul>
+  <li><b>Search box:</b> type a town or place to see the forecast there. QCast then stays on that place.</li>
+  <li><b>Pin button</b> (next to the search box): go back to following your own location.</li>
+  <li><b>Cog button:</b> settings (see <a href="#settings">Settings</a>).</li>
+  <li><b>? button:</b> this guide.</li>
+</ul>
+<h3>The tabs</h3>
+<p>The five tabs along the bottom (along the top on a computer) are <b>Home</b>, <b>Weather</b>, <b>Sunrise &amp; sunset</b>, <b>Astro</b> and <b>Moon</b>. Most cards on Home are links: tap one to jump to the tab with the full detail.</p>
+<h3>Put it on your home screen</h3>
+<ul>
+  <li><b>Android (Chrome):</b> tap <b>Install</b> on the prompt on the Home tab, or open the ⋮ menu and choose <b>Install app</b>.</li>
+  <li><b>iPhone (Safari):</b> tap the Share button, then <b>Add to Home Screen</b>.</li>
+</ul>
+<p>It then opens full-screen like any app, and updates itself: there is nothing to reinstall.</p>
+</section>
+
+<section id="home">
+<h2>Home</h2>
+<p>A quick read of the next 24 hours for photography. There are three designs to choose from in <a href="#settings">Settings</a>; they show the same forecast in different ways.</p>
+
+<div class="row">
+<figure><img src="help/home-timeline.jpg" alt="Home screen in the Light timeline design" loading="lazy" width="488" height="853"><figcaption>Light timeline</figcaption></figure>
+<div>
+<h3>Light timeline</h3>
+<p>The headline sums up the day in one sentence, with three chips underneath: the sunset (or sunrise) colour score, how many clear hours there are for stars tonight, and how much of the moon is lit.</p>
+<p>Below that, the next 24 hours run down a single line, in time order:</p>
+<ul>
+  <li><b>Now:</b> temperature, sky and wind, with a warning when gusts are strong enough to shake a tripod.</li>
+  <li><b>Golden hour</b> and <b>blue hour</b>: the soft warm light just before sunset (and after sunrise), and the deep blue twilight after sunset (and before sunrise).</li>
+  <li><b>Sunrise</b> and <b>sunset</b>, with the compass direction of the sun and its colour score.</li>
+  <li><b>Astronomical darkness:</b> when the sky is fully dark for stars.</li>
+  <li><b>Best clear window:</b> the hours tonight when most models expect clear sky, with the seeing and the moon.</li>
+  <li><b>Moonrise</b>, <b>moonset</b> and <b>high and low tide</b>.</li>
+</ul>
+<p>At the bottom, <b>Next clear night</b> points to the next night worth going out for.</p>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/home-horizon.jpg" alt="Home screen in the Horizon design" loading="lazy" width="488" height="853"><figcaption>Horizon</figcaption></figure>
+<div>
+<h3>Horizon</h3>
+<p>A picture of your horizon from NE round to NW. The sun sits where it will set (or rise), and the moon where it will rise. The bands of cloud are drawn at their heights, with the forecast amounts for high, mid and low cloud.</p>
+<p>Below the picture, score cards show the sunset colour, the chance of a clear night, the moon and the tide. Further down are a 12-hour cloud chart with the wind, and the chance of clear sky for the next few nights.</p>
+</div></div>
+
+<div class="row">
+<figure><img src="help/home-shots.jpg" alt="Home screen in the Shoot list design" loading="lazy" width="488" height="853"><figcaption>Shoot list</figcaption></figure>
+<div>
+<h3>Shoot list</h3>
+<p>Today's photo chances ranked from best to worst: sunset glow, sunrise colour, stars, the moon near the horizon and so on. Anything with poor odds goes into <b>Not looking good</b>, with the reason. <b>Conditions</b> gives wind, temperature, cloud layers (low / mid / high), tide, dew risk and seeing at a glance, and <b>Worth waiting for</b> names the next good night.</p>
+<p class="mute">There is also <b>Grid</b>, the original Home design with dials and tiles.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="weather">
+<h2>Weather</h2>
+<p>The everyday forecast, built from up to nine forecast models. Each figure is the <b>consensus</b>: the middle value of all the models (the median), so a single model that's way off can't drag it around.</p>
+
+<div class="row">
+<figure><img src="help/weather-now.jpg" alt="Weather tab: current conditions and warnings" loading="lazy" width="488" height="900"><figcaption>Now, with Met Éireann warnings</figcaption></figure>
+<div>
+<h3>Warnings and right now</h3>
+<p>Any Met Éireann weather warnings in force show at the top. Tap one to open it on met.ie.</p>
+<dl>
+  <dt>Big number</dt><dd>The temperature now, and the sky.</dd>
+  <dt>Confidence</dt><dd>How closely the models agree on the temperature. "High confidence, 8 sources within 1.8°" means all 8 are within 1.8° of each other. Low confidence means take the forecast with a pinch of salt.</dd>
+  <dt>Chance of rain</dt><dd>The share of models that expect rain this hour.</dd>
+  <dt>Wind</dt><dd>Average wind and direction it's coming from, with the gusts.</dd>
+  <dt>Cloud cover</dt><dd>Total cloud, all heights together.</dd>
+</dl>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/weather-24h.jpg" alt="Weather tab: next 24 hours" loading="lazy" width="488" height="900"><figcaption>Next 24 hours and Today</figcaption></figure>
+<div>
+<h3>Next 24 hours</h3>
+<p>Swipe sideways through the hours. Each one shows the sky, temperature, chance of rain (blue), average wind with an arrow pointing where it's blowing <i>to</i>, and <b>G</b>, the gusts. <b>max</b> in orange is the strongest gust any single model forecasts, a worst case worth knowing about on an exposed headland.</p>
+<h3>Today</h3>
+<p>The high and low (and how far apart the models' highs are), total rain and how many models expect at least 1 mm, the strongest gust still to come, the average wind, and sunrise and sunset with the colour score.</p>
+</div></div>
+
+<div class="row">
+<figure><img src="help/weather-map.jpg" alt="Weather map with Rain, Cloud and Wind" loading="lazy" width="488" height="900"><figcaption>Weather map</figcaption></figure>
+<div>
+<h3>Weather map</h3>
+<p>Switch between <b>Rain</b>, <b>Cloud</b> and <b>Wind</b>, then drag the slider or press play. The little label next to the time tells you what you're looking at:</p>
+<ul>
+  <li><b>Radar</b> or <b>Satellite</b> (before "Now"): what actually happened. Rain comes from Met Éireann's radars every 5 minutes; cloud comes from the Meteosat weather satellite every hour, day and night.</li>
+  <li><b>Forecast</b> (after "Now"): the German ICON-EU model for the next 12 hours, about 7 km detail.</li>
+</ul>
+<p>On the <b>Cloud</b> forecast, low and mid cloud is white and thin high cloud is a faint blue veil. Partly cloudy areas are drawn as broken cloud with gaps, so 60% cover looks like 60% of the area covered.</p>
+<p>On the <b>Wind</b> map, colours show the average wind and arrows show where it's blowing. Zoom in to see the strongest gust in each spot as numbers, or tap anywhere for the gust and wind there.</p>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/weather-7day.jpg" alt="Next 7 days list" loading="lazy" width="488" height="900"><figcaption>Next 7 days</figcaption></figure>
+<div>
+<h3>Next 7 days</h3>
+<p>Each day shows its sky, the low and high, the chance of rain and the total. The coloured bar is the day's temperature range on a scale shared by the whole week: the further right and the more orange, the warmer. That makes it easy to spot the cold and mild days at a glance.</p>
+<p>Tap a day to open it (below).</p>
+</div></div>
+
+<div class="row">
+<figure><img src="help/weather-day.jpg" alt="A day opened up with details and hourly forecast" loading="lazy" width="488" height="900"><figcaption>A day opened up</figcaption></figure>
+<div>
+<h3>A day in detail</h3>
+<p>The same summary as Today, plus when rain is most likely, sunrise and sunset colour scores for that day, and an hour-by-hour strip to swipe through.</p>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/weather-sources.jpg" alt="Temperature by source chart and Sources list" loading="lazy" width="488" height="900"><figcaption>Temperature by source</figcaption></figure>
+<div>
+<h3>Temperature by source</h3>
+<p>Every model's temperature forecast drawn on top of each other, with the consensus as the thick black line. Where the coloured lines bunch together the forecast is solid; where they fan out, the models disagree. Switch between 3 and 7 days.</p>
+<h3>Sources</h3>
+<p>The list of models: ECMWF (the European centre), its AI model AIFS, the UK Met Office, HARMONIE (from Met Éireann and partners), Germany's ICON, France's ARPEGE, America's GFS and MET Norway. "Now" shows how far each is from the consensus right now. <b>Untick one to leave it out</b> of every figure in the app, if you find a model is often wrong for your area.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="sky">
+<h2>Sunrise &amp; sunset</h2>
+<p>How likely the sky is to light up with colour. QCast looks at cloud at each height above you, cloud along the path of the sun's light toward the horizon, and rain, and scores every model separately.</p>
+
+<div class="row">
+<figure><img src="help/sky-card.jpg" alt="Sunset colour card" loading="lazy" width="488" height="900"><figcaption>A sunset card</figcaption></figure>
+<div>
+<h3>The colour score</h3>
+<p>The big number is a <b>score out of 100</b>, not a percentage chance. It rates how promising the sky looks for colour:</p>
+<div class="scale"><span style="background:#6b7a88">Under 25 Poor</span><span style="background:#c9a24a">25–50 Fair</span><span style="background:#f07b3f">50–70 Good</span><span style="background:#e2366a">70+ Vivid</span></div>
+<ul>
+  <li><b>"9 models: 6–68":</b> the lowest and highest score any single model gave.</li>
+  <li><b>The bar:</b> the dark line is the score, and the outlined box is the range between the models. A wide box means they disagree, so it could go either way.</li>
+  <li><b>"tuned +5":</b> the score has been nudged by testers' ratings (see <a href="#logs">Ratings</a>).</li>
+</ul>
+<h3>What goes into it</h3>
+<dl>
+  <dt>High cloud</dt><dd>6 km and up. Thin high cloud is the best canvas: it catches the light after the sun has gone.</dd>
+  <dt>Mid cloud</dt><dd>2–6 km. Good in moderation; a solid layer blocks the light.</dd>
+  <dt>Low cloud</dt><dd>Below 2 km. Usually bad news: it hides the sky above it.</dd>
+  <dt>Toward sun</dt><dd>Low cloud 50, 150 and 300 km away in the direction of the sun (SW here). Even with a clear sky overhead, a bank of cloud on the horizon can block the light before it reaches your clouds. Red means a lot of it.</dd>
+  <dt>Base of low cloud</dt><dd>The estimated height of the lowest cloud.</dd>
+  <dt>Winds</dt><dd>At the ground, about 1.5 km up and about 9 km up, to see how fast the clouds will move.</dd>
+</dl>
+<p>A short line at the bottom explains the score in words, for example "Low cloud far to the west may block the light".</p>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/sky-week.jpg" alt="Week of sunrise and sunset scores" loading="lazy" width="488" height="900"><figcaption>The week at a glance</figcaption></figure>
+<div>
+<h3>The week</h3>
+<p>Under the cards, a tile for each day with its sunrise and sunset scores, so you can plan ahead. Each dot is coloured by its grade, with the same colours as the score above.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="tides">
+<h2>Tides</h2>
+<div class="row">
+<figure><img src="help/sky-tides.jpg" alt="Tide chart and times" loading="lazy" width="488" height="900"><figcaption>Tides, on the Sunrise &amp; sunset tab</figcaption></figure>
+<div>
+<p>On the Sunrise &amp; sunset tab, for the nearest tide station. The top line says whether the tide is rising or falling now, its height, and how long until the next high or low.</p>
+<ul>
+  <li><b>The chart:</b> the next two days. The orange line is now, and the grey bands are night.</li>
+  <li><b>The table:</b> every high and low with its height.</li>
+  <li><b>At sunrise and sunset:</b> what the tide will be doing at each one. Handy for wet sand reflections, rock pools or a causeway.</li>
+</ul>
+<p>In Ireland the times come from the <b>Marine Institute</b>'s official predictions. Where there is no station nearby, QCast uses a marine model, which can be up to an hour out; the note under the chart always says which.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="astro">
+<h2>Astro</h2>
+<p>Clear skies for astrophotography. Only the hours of <b>astronomical darkness</b> count, when the sun is more than 18° below the horizon and the sky is properly dark.</p>
+
+<div class="row">
+<figure><img src="help/astro-tonight.jpg" alt="Tonight's astro forecast" loading="lazy" width="488" height="900"><figcaption>Tonight</figcaption></figure>
+<div>
+<h3>Tonight</h3>
+<p>The big percentage is the <b>average chance of clear sky</b> through the dark hours.</p>
+<p><b>The blocks</b> are one per hour. The colour is the chance that hour is clear, worked out from how many models forecast less than 25% cloud: <b>dark navy</b> is clear, <b>blue</b> mixed, <b>grey</b> cloudy. A small <b>dot</b> means the moon is up. The thin strip under the blocks is the <b>seeing</b> for each hour (colours below). The orange outline marks the current hour.</p>
+<dl>
+  <dt>Best clear stretch</dt><dd>The longest run of hours when most models agree it's clear.</dd>
+  <dt>Moon</dt><dd>How much is lit, and for how many dark hours it's below the horizon.</dd>
+  <dt>Clear and moon-free</dt><dd>Hours that are both clear and moonless: the best for the Milky Way and faint objects.</dd>
+  <dt>Dew risk</dt><dd>How likely your lens is to fog up. "High" means use a lens heater.</dd>
+  <dt>Low and wind</dt><dd>The coldest it will get, and the wind.</dd>
+  <dt>Typical cloud</dt><dd>The middle forecast across all models.</dd>
+</dl>
+<h3>Seeing and transparency</h3>
+<p><b>Seeing</b> is how steady the air is. Unsteady air makes stars twinkle and blurs fine detail, which matters most for planets, the moon and long focal lengths. It's given in arcseconds (″): smaller is better.</p>
+<div class="scale"><span style="background:#1b7f5a">Excellent &lt;1.3″</span><span style="background:#5fae6e">Good 1.3–1.8″</span><span style="background:#c9a24a">Average 1.8–2.4″</span><span style="background:#d9774a">Poor 2.4–3″</span><span style="background:#b23a48">Bad 3″+</span></div>
+<p><b>Transparency</b> is how clear the air itself is: low water vapour and little haze or dust let faint stars and the Milky Way show. QCast also shows what the 7Timer astronomy forecast says, as a second opinion.</p>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/astro-nights.jpg" alt="The next nights" loading="lazy" width="488" height="900"><figcaption>The next nights</figcaption></figure>
+<div>
+<h3>The next nights</h3>
+<p>Tonight and tomorrow get full cards; the following nights get a compact row each, with the same hourly blocks and seeing strip, the average chance of clear sky and the seeing. Scan down for the dark navy rows.</p>
+</div></div>
+
+<div class="row">
+<figure><img src="help/astro-map.jpg" alt="Clear-sky map" loading="lazy" width="488" height="900"><figcaption>Clear-sky map</figcaption></figure>
+<div>
+<h3>Clear-sky map</h3>
+<p>The first frame is the latest satellite picture, then the forecast for each hour of darkness tonight. Where the ground shows through clearly, the sky is forecast clear. Use it to find a clear spot within driving distance when it's cloudy at home.</p>
+<p>At the bottom, <b>How seeing and transparency are worked out</b> opens the technical detail.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="moon">
+<h2>Moon</h2>
+<div class="row">
+<figure><img src="help/moon-top.jpg" alt="Moon phase and moonrise list" loading="lazy" width="488" height="900"><figcaption>Moon phase and the next 14 days</figcaption></figure>
+<div>
+<h3>Today's moon</h3>
+<p>The phase as it looks now (from NASA imagery), how much is lit, whether it's up, the next moonrise and moonset with their compass directions, and the next two main phases.</p>
+<h3>Moonrise and moonset</h3>
+<p>The next 14 days, each with the moon's shape and how much is lit, rise and set times and the direction it comes up and goes down. Times are for a flat horizon: hills make it appear a little later and set a little earlier. Tap a day to draw it on the planner map.</p>
+</div></div>
+
+<div class="row flip">
+<figure><img src="help/moon-planner.jpg" alt="Moon planner map" loading="lazy" width="488" height="900"><figcaption>Moon planner</figcaption></figure>
+<div>
+<h3>Moon planner</h3>
+<p>For lining up the moon behind a subject, like a lighthouse, a castle or a lone tree.</p>
+<ol>
+  <li>Your <b>shooting spot</b> (the orange pin) starts at your location. Drag it, or switch to "Tap places your spot" and tap the map.</li>
+  <li>Tap where your <b>subject</b> is. A line is drawn from you to it.</li>
+  <li>If the subject is high up, like a hilltop, enter its <b>height above you</b>.</li>
+  <li>QCast searches the next 60 days and lists every time the moon rises or sets right behind it, with the moon's phase.</li>
+</ol>
+<p>The orange line is where the moon rises on the chosen day, the light blue line where it sets, and the dashed purple line runs to your subject. The layers button switches to a satellite map.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="logs">
+<h2>Ratings and logs</h2>
+<div class="row">
+<figure><img src="help/sky-rate.jpg" alt="How was it? rating buttons" loading="lazy" width="488" height="900"><figcaption>Rating a sunset</figcaption></figure>
+<div>
+<p>Turn on <b>Your logs</b> in Settings to rate what you actually saw. After a sunrise or sunset, tap <b>Poor</b>, <b>Fair</b>, <b>Good</b> or <b>Vivid</b> on its card. After a night out, rate the seeing on the Astro tab, or mark it as cloudy or misty.</p>
+<ul>
+  <li><b>Your sky log</b> and <b>Your seeing log</b> list every rating next to what QCast forecast, and tell you if the forecasts run too high or too low. Use <b>Export</b> to keep a copy.</li>
+  <li><b>QCast learns from them.</b> After 3 ratings it starts nudging future scores to match what people actually see. Your own ratings count most, ratings from other testers nearby next, and those far away least. That's the "tuned" note on a card.</li>
+  <li><b>Sharing:</b> ratings are shared with other testers unless you turn it off in Settings. Only the rating, the forecast, roughly where (to about 10 km) and when are shared, with no name or account.</li>
+</ul>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="settings">
+<h2>Settings</h2>
+<div class="row flip">
+<figure><img src="help/settings.jpg" alt="Settings" loading="lazy" width="488" height="900"><figcaption>Settings (the cog button)</figcaption></figure>
+<div>
+<dl>
+  <dt>Home view</dt><dd>Light timeline, Horizon, Shoot list or Grid.</dd>
+  <dt>Your logs</dt><dd>Show or hide the rating buttons and logs. Hidden by default.</dd>
+  <dt>Share ratings</dt><dd>On or off. Turning it off removes the ratings you've already shared.</dd>
+  <dt>Units</dt><dd>°C and km/h, or °F and mph.</dd>
+  <dt>Install</dt><dd>How to add QCast to your home screen, when it isn't already.</dd>
+</dl>
+<p>Settings, logs and saved places are kept on your device.</p>
+</div></div>
+<a class="top" href="#">Back to top</a>
+</section>
+
+<section id="faq">
+<h2>Questions</h2>
+<h3>Why do the models disagree?</h3>
+<p>Each one is a different computer simulation of the atmosphere, with its own detail and quirks. When they agree, trust the forecast; when they don't, the range tells you how uncertain it really is. That's why QCast shows ranges, not just one number.</p>
+<h3>Why does the forecast cloud map look different from the satellite?</h3>
+<p>The satellite is a photo; the forecast is one model's best guess, about 7 km across per square. Showers and small clouds can't be placed exactly hours ahead, so use the forecast map for the overall pattern, and the hourly numbers for your spot.</p>
+<h3>Something says "Loading" for a long time</h3>
+<p>One of the forecast services may be slow or down. QCast tries again by itself and shows the rest in the meantime. Pull down or reopen the app to refresh.</p>
+<h3>Does it work offline?</h3>
+<p>The app itself opens without a signal, but forecasts need the internet.</p>
+<h3>Where does the data come from?</h3>
+<p>Tap <b>Data sources and credits</b> at the bottom of any tab for the full list: Open-Meteo, ECMWF, the Met Office, DWD, Météo-France, NOAA, MET Norway, Met Éireann, EUMETSAT, the Marine Institute, 7Timer, NASA and others.</p>
+</section>
+</main>
+<script>
+/* back to the app where you came from, if you came from it */
+const b=document.getElementById('back');
+b.addEventListener('click',e=>{if(document.referrer&&new URL(document.referrer).pathname===new URL('./',location).pathname&&history.length>1){e.preventDefault();history.back()}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

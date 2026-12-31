@@ -38,6 +38,8 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <style>
 header{background:var(--sky);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 0}
 .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#instbar[hidden]{display:none!important}
+header a.ib{text-decoration:none;color:#fff;background:#ffffff1f;border:1px solid #ffffff40;box-sizing:border-box}
 .inst{display:flex;gap:12px;align-items:center;margin:14px 0 -8px}.inst img{width:44px;height:44px;border-radius:10px;flex:none}.inst div{flex:1}.inst b{display:block;font-size:15px}.inst span{display:block;font-size:13px;line-height:1.4;color:var(--mute)}.inst .x{flex:none;min-height:40px;padding:0 10px;border:0;background:none;color:var(--mute)}
 #setinst button{width:100%;font-weight:700}
 .wbar{display:block;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff14;border-left:6px solid var(--wc);color:#fff;text-decoration:none}
@@ -89,6 +91,7 @@ header .ib.busy svg{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>QCast</div>
       <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search location"><div id="hits" hidden></div></div>
       <button id="geo" class="ib" aria-label="Use my location" title="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg></button>
+      <a id="helpbtn" class="ib" href="help.html" aria-label="User guide" title="User guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></a>
       <button id="setbtn" class="ib" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.4 7.4 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg></button><button id="units" hidden>°C</button>
     </div>
     <div class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/></svg><span id="place">Loading…</span></div>
@@ -205,7 +208,7 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
     <div class="rtl"><span id="astart"></span><span id="anow">Now</span><span id="aend"></span></div>
   </div>
   <div class="rleg" id="aleg"></div>
-  <p class="mute" id="anote" style="font-size:13px;margin:8px 0 14px">The first frame is the latest satellite image from Meteosat (<a href="https://www.eumetsat.int/">EUMETSAT</a>), with cloud in white (very low cloud and fog can be faint). After that: total cloud forecast by the weather models for each hour of astronomical darkness tonight. Where the map shows through clearly, the sky is forecast clear. It's on a grid about 50 km apart, so it shows broad clear areas, not small gaps.</p>
+  <p class="mute" id="anote" style="font-size:13px;margin:8px 0 14px">The first frame is the latest satellite image from Meteosat (<a href="https://www.eumetsat.int/">EUMETSAT</a>), with cloud in white (very low cloud and fog can be faint). After that: cloud forecast by the weather models for each hour of astronomical darkness tonight. Where the map shows through clearly, the sky is forecast clear. It's on a grid about 50 km apart, so it shows broad clear areas, not small gaps.</p>
   <div class="nkey"><span><b style="color:var(--ink)">Cloud:</b></span><span><i style="background:#0b1d3a"></i>Clear</span><span><i style="background:#3d5a80"></i>Mixed</span><span><i style="background:#98a6b3"></i>Cloudy</span><span><i style="background:#0b1d3a;box-shadow:inset 0 0 0 4px #0b1d3a,inset 0 0 0 7px #fff6c8"></i>Moon up</span></div>
   <div class="nkey"><span><b style="color:var(--ink)">Seeing:</b></span><span><i style="background:#1b7f5a"></i>Excellent</span><span><i style="background:#5fae6e"></i>Good</span><span><i style="background:#c9a24a"></i>Average</span><span><i style="background:#d9774a"></i>Poor</span><span><i style="background:#b23a48"></i>Bad</span></div>
   <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:28px">How seeing and transparency are worked out</summary>
@@ -1456,7 +1459,7 @@ const amap=new SkyMap('a','amap',{
     return {frames:fr,start:0,nowIdx:0}},
   label:f=>{if(f.kind==='obs')return f.sat==='geo'?`${hhmm(f.t)} · low cloud and fog in blue`:`${hhmm(f.t)} · latest satellite`;const k=dk(f.t),today=dk(Date.now()/1000);return `${hhmm(f.t)} · ${k===today?'tonight':new Date(Date.parse(k+'T12:00:00Z')).toLocaleDateString('en',{weekday:'short',timeZone:'UTC'})}`},
   after(){$('#aleg').innerHTML=legend('cloud');const a=this.map.attributionControl;a.removeAttribution('<a href="https://open-meteo.com/">Open-Meteo</a>');a.removeAttribution('<a href="https://www.dwd.de/">DWD</a>');a.addAttribution(aSrc==='model'?'<a href="https://www.dwd.de/">DWD</a>':'<a href="https://open-meteo.com/">Open-Meteo</a>');
-    $('#anote').innerHTML=`The first frame is the latest satellite image from Meteosat (<a href="https://www.eumetsat.int/">EUMETSAT</a>), with cloud in white (very low cloud and fog can be faint). After that: total cloud ${aSrc==='model'?'forecast by the ICON-EU model (<a href="https://www.dwd.de/">DWD</a>, about 7 km detail)':'forecast by the weather models (grid about 50 km apart)'} for each hour of astronomical darkness tonight. Where the map shows through clearly, the sky is forecast clear.`}
+    $('#anote').innerHTML=`The first frame is the latest satellite image from Meteosat (<a href="https://www.eumetsat.int/">EUMETSAT</a>), with cloud in white (very low cloud and fog can be faint). After that: cloud ${aSrc==='model'?'forecast by the ICON-EU model (<a href="https://www.dwd.de/">DWD</a>, about 7 km detail)':'forecast by the weather models (grid about 50 km apart)'} for each hour of astronomical darkness tonight. Where the map shows through clearly, the sky is forecast clear.`}
 });
 amap.opt.after=amap.opt.after.bind(amap);
 function mapsMove(){wmap.move();amap.move()}

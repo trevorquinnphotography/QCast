@@ -1,7 +1,7 @@
 /* QCast offline support: keeps the app itself on the phone so it opens fast,
    even with a poor signal. Forecast data always comes fresh from the network. */
-const V = 'qcast-v1';
-const SHELL = ['./', 'index.html', 'suncalc.js', 'moon-lroc-1k.jpg', 'manifest.webmanifest',
+const V = 'qcast-v2';
+const SHELL = ['./', 'index.html', 'suncalc.js', 'moon-lroc-1k.jpg', 'manifest.webmanifest', 'help.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
