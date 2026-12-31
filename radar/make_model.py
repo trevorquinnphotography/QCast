@@ -20,7 +20,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 SOUTH, NORTH, WEST, EAST = 49.0, 60.0, -13.5, 3.0
 WIDTH = 620
 HOURS_AHEAD = 36
-VARS = ["CLCT", "TOT_PREC", "U_10M", "V_10M"]
+VARS = ["TOT_PREC", "U_10M", "V_10M"]
+CLOUD_LAYERS = ["CLCL", "CLCM", "CLCH"]  # low, mid, high cloud; CLCT (total) if these are missing
 S = requests.Session()
 
 
@@ -121,6 +122,21 @@ def ints(a):
     return [int(x) for x in np.rint(np.nan_to_num(a, nan=0)).ravel()]
 
 
+def layered_cloud_img(low, mid, high):
+    """Low and mid cloud solid white, thin high cloud as a faint veil, so the map
+    looks like what a satellite (and a photographer) sees rather than one total."""
+    lm = np.nan_to_num(np.maximum(low, mid), nan=0.0)
+    hi = np.nan_to_num(high, nan=0.0)
+    a1 = np.clip((lm - 12) / 88, 0, 1) ** 1.3          # 0..1
+    a2 = np.clip((hi - 20) / 80, 0, 1) ** 1.2 * 0.38   # high cloud never more than a veil
+    a = a1 + a2 * (1 - a1)
+    g1 = 252 - np.clip((lm - 85) / 15, 0, 1) * 36       # thick low/mid cloud a little greyer
+    w = np.where(a > 0, a1 / np.maximum(a, 1e-6), 1)
+    r = g1 * w + 226 * (1 - w); gch = g1 * w + 234 * (1 - w); b = np.minimum(255, g1 + 4) * w + 248 * (1 - w)
+    img = np.stack([r, gch, b, a * 235], -1).astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
 def cloud_img(c):
     c = np.nan_to_num(c, nan=0.0)
     a = np.clip((c - 8) / 92, 0, 1) ** 0.8 * 235
@@ -200,18 +216,29 @@ def main():
         t = run + timedelta(hours=step)
         try:
             f = {v: read(v, run, step) for v in VARS}
+            try:
+                f.update({v: read(v, run, step) for v in CLOUD_LAYERS})
+            except Exception as e:
+                print(f"  step {step}: no cloud layers ({e}), using total cloud")
+                f["CLCT"] = read("CLCT", run, step)
             prec0 = read("TOT_PREC", run, step - 1) if (prev_prec is None and step > 0) else prev_prec
         except Exception as e:
             print(f"  step {step}: {e}")
             prev_prec = None
             continue
         stamp = t.strftime("%Y%m%d%H")
-        cloud = sample(f["CLCT"], lats, lons)
+        if "CLCT" in f:
+            cloud = sample(f["CLCT"], lats, lons)
+            cimg = cloud_img(cloud)
+        else:
+            lo, mi, hi = (sample(f[v], lats, lons) for v in CLOUD_LAYERS)
+            cloud = np.maximum(lo, mi)
+            cimg = layered_cloud_img(lo, mi, hi)
         prec = f["TOT_PREC"]
         hourly = sample(prec - prec0, lats, lons) if prec0 is not None else np.zeros_like(cloud)
         prev_prec = prec
         u, v = sample(f["U_10M"], lats, lons), sample(f["V_10M"], lats, lons)
-        save(cloud_img(cloud), f"{tmpdir}/cloud/{stamp}.png")
+        save(cimg, f"{tmpdir}/cloud/{stamp}.png")
         save(banded(hourly, RAIN), f"{tmpdir}/rain/{stamp}.png")
         save(wind_img(u, v), f"{tmpdir}/wind/{stamp}.png")
         # km/h: average wind, and the strongest gust in the hour (VMAX_10M) where available

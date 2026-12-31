@@ -1288,7 +1288,7 @@ const cloudCol=c=>{if(!(c>=15))return null;const f=(c-15)/85,g=Math.round(250-f*
 const windCol=w=>w<10?[120,198,121,.35]:w<20?[173,221,142,.45]:w<30?[255,235,120,.5]:w<40?[253,174,97,.55]:w<55?[244,109,67,.6]:w<75?[215,48,39,.65]:[150,30,120,.7];
 const LEG={
   rain:[['#9ecae1','Light'],['#4292c6','Moderate'],['#08519c','Heavy'],['#54278f','Very heavy'],['#c81e78','Intense']],
-  cloud:[['transparent','Clear'],['#f2f2f5','Thin'],['#c8c8ce','Cloudy'],['#a5a5ad','Overcast']],
+  cloud:[['transparent','Clear'],['#dfe8f7','High, thin'],['#f4f4f6','Low or mid'],['#cfd0d6','Thick']],
   wind:[['#78c679','Under 10'],['#addd8e','10–20'],['#ffeb78','20–30'],['#fdae61','30–40'],['#f46d43','40–55'],['#d73027','55–75'],['#961e78','75+']]
 };
 async function gridData(){
