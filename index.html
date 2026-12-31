@@ -36,7 +36,7 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 <body data-tab="weather">
 
 <style>
-header{background:var(--sky);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 0}
+header{position:relative;z-index:8;background:var(--sky);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 0}
 .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #instbar[hidden]{display:none!important}
 header a.ib{text-decoration:none;color:#fff;background:#ffffff1f;border:1px solid #ffffff40;box-sizing:border-box}
@@ -1903,8 +1903,10 @@ for(const [b,r] of [['#r72',72],['#r168',168]])$(b).addEventListener('click',()=
 const chartObs=new ResizeObserver(()=>drawChart());chartObs.observe($('#chart'));
 let qt;
 $('#q').addEventListener('input',e=>{clearTimeout(qt);const q=e.target.value.trim();if(q.length<2){$('#hits').hidden=true;return}
-  qt=setTimeout(async()=>{try{const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);
-    const rs=j.results||[];window._hits=rs;
+  qt=setTimeout(async()=>{try{const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=25&language=en&format=json`);
+    /* places near you first (within ~400 km, so Irish and British places for you), then the rest, each in the usual order */
+    const all=j.results||[],R=Math.PI/180,km=x=>12742*Math.asin(Math.sqrt(Math.sin((x.latitude-place.lat)*R/2)**2+Math.cos(x.latitude*R)*Math.cos(place.lat*R)*Math.sin((x.longitude-place.lon)*R/2)**2));
+    const rs=[...all.filter(x=>km(x)<400),...all.filter(x=>km(x)>=400)].slice(0,8);window._hits=rs;
     $('#hits').innerHTML=rs.length?rs.map((r,i)=>`<button data-i="${i}">${esc(r.name)}<span style="color:#5b6b78"> · ${esc([r.admin1,r.country].filter(Boolean).join(', '))}</span></button>`).join(''):'<button disabled>No places found</button>';
     $('#hits').hidden=false}catch{}},300)});
 $('#hits').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=window._hits[+b.dataset.i];
