@@ -367,7 +367,9 @@ a.hc:active,a.htile:active{transform:scale(.985)}
 .ta-top{padding:18px 18px 16px}.ta-k{font-size:13px;color:#9fb1c4;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .hA h2{margin:8px 0 14px;font-family:"Space Grotesk",Manrope,sans-serif;font-size:29px;line-height:1.15;font-weight:700}
 .ta-chips{display:flex;flex-wrap:wrap;gap:8px}.ta-chips span{padding:7px 12px;border-radius:16px;font-size:14px;font-weight:700}
-.ta-chips .c1{background:#3a2412;color:#ffb15c}.ta-chips .c2{background:#13263a;color:#9fd0ff}.ta-chips .c3{background:#262a33;color:#e8e2cf}
+.ta-chips .c1{background:#3a2412;color:#ffb15c}.ta-chips .c2{background:#13263a;color:#9fd0ff}.ta-chips .c3{background:#262a33;color:#e8e2cf}.ta-chips .c4{background:#2e2614;color:#e8c36a}
+.hc-cond div:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
+.hb-mw{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:14px;font-size:14px;font-weight:700;background:color-mix(in srgb,#e8c36a 22%,transparent);color:light-dark(#7a5a12,#e8c36a);text-decoration:none}
 .ta-line{padding:4px 16px 8px 12px}
 .ta-row{display:flex;gap:10px;align-items:stretch}
 .ta-t{width:44px;flex:none;text-align:right;font-size:13px;font-weight:700;color:#9fb1c4;padding-top:6px}.ta-row.now .ta-t{color:#ff9a3d}
@@ -1233,6 +1235,12 @@ function mwYear(){
   const maxAlt=90-Math.abs(place.lat-MW_DEC);
   return mwCache={key,days,maxAlt};
 }
+/* tonight's core time for the Home screens: the next spell still to come, within the next 24 hours */
+function mwTonight(){
+  if(!window.SunCalc)return null;const Y=mwYear(),now=Date.now()/1000;
+  const d=Y.days.slice(0,2).find(x=>x.h>0&&x.to>now&&x.from<now+24*3600);
+  return d?{from:Math.max(d.from,now),live:d.from<=now,to:d.to,best:d.best,bestT:d.bestT,az:d.bestAz,moonUp:d.ill!=null&&d.ill>=0.25&&d.ok<d.h,txt:`Core ${hhmm(Math.max(d.from,now))}–${hhmm(d.to)}`}:{txt:'Core not visible tonight'};
+}
 const fDay=u=>new Date((u+tz)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 function renderMW(){
   if(!window.SunCalc)return;
@@ -1865,7 +1873,7 @@ function homeGrid(){
   <div class="hgrid2">
     ${card('#sky','hsun',`<div class="hdw">${dialSvg(lat,lon)}<div class="hdc"><b>${tgt?hm(tgt-now):'–'}</b><span>to ${up?'sunset':'sunrise'}</span></div></div><span class="hcap">Sun and light</span>`)}
     ${card('#astro','hnight',`<span class="hl">Tonight's sky</span>${tScore!=null?`<b class="hbig">${tScore}%</b><span class="hsub">chance of clear sky${tx.best?`, best ${tx.best}h from ${hhmm(tx.bs)}`:''}</span><div class="hbar"><i style="width:${tScore}%;background:${tScore>=50?'var(--good)':'#7b8da0'}"></i></div>`:`<b class="hbig">–</b><span class="hsub">${tn&&!tn.start?'No full darkness tonight':'Waiting for cloud forecasts'}</span>`}
-      ${tn&&tn.start?`<span class="hsub">Dark ${hhmm(tn.start)}–${hhmm(tn.end)}${tx&&ok(tx.see)?` · seeing <span style="color:${seeCls(tx.see)[2]}">${seeCls(tx.see)[1].toLowerCase()}</span>`:''}</span>`:''}`)}
+      ${tn&&tn.start?`<span class="hsub">Dark ${hhmm(tn.start)}–${hhmm(tn.end)}${tx&&ok(tx.see)?` · seeing <span style="color:${seeCls(tx.see)[2]}">${seeCls(tx.see)[1].toLowerCase()}</span>`:''}</span>`:''}${(()=>{const m=mwTonight();return m?`<span class="hsub">${m.from?`Milky Way core ${hhmm(m.from)}–${hhmm(m.to)}`:'Milky Way core not visible tonight'}</span>`:''})()}`)}
   </div>
   <div class="hgrid3">${tiles}</div>
   <div class="hgrid2">
@@ -1907,7 +1915,8 @@ function homeData(){
   const next12=hs.slice(i0,i0+13),tmin=next12.filter(h=>ok(h.t)).reduce((a,h)=>Math.min(a,h.t),99);
   const win=tx&&tx.best?{a:tx.bs,b:tx.bs+tx.best*3600}:null;
   const layers=(suns[0]?.sc)||(tx&&tx.hrs&&tx.hrs[0])||null;
-  return {lat,lon,now,H,hs,i0,h0,next12,tmin,T,suns,il,mev,mp,ns,tn,tx,tScore,nl,later,win,layers};
+  const mw=mwTonight();
+  return {lat,lon,now,H,hs,i0,h0,next12,tmin,T,suns,il,mev,mp,ns,tn,tx,tScore,nl,later,win,layers,mw};
 }
 const gk=g=>!ok(g)?'':g>=40?'strong gusts, weigh the tripod down':g>=25?'gusts may shake a tripod':g<15?'calm enough for long exposures':'light breeze, fine for a tripod';
 function verdict(D){const s=D.suns[0],ev=s?(s.kind==='set'?'sunset':'sunrise'):null;
@@ -1931,16 +1940,17 @@ function homeTimeline(D){
   if(D.tn&&D.tn.start>D.now)add(D.tn.start,{c:'dark',t:'Astronomical darkness',s:`Dark until ${hhmm(D.tn.end)}`});
   if(D.win&&D.tScore!=null)add(Math.max(D.win.a,D.now),{big:'stars',t:'Best clear window',s:`${D.tx.see!=null&&ok(D.tx.see)?'Seeing '+seeCls(D.tx.see)[1].toLowerCase()+' · ':''}${D.il.fraction>.6?'moon bright':'moon '+Math.round(D.il.fraction*100)+'%'}`});
   if(D.T)for(const e of D.T.ev)add(e.t,{c:'tide',t:`${e.k==='H'?'High':'Low'} tide ${tm(e.h)}`,s:''});
+  if(D.mw?.from)add(D.mw.from,{c:'mw',t:`Milky Way core ${D.mw.live?'up now, ':'up '}until ${hhmm(D.mw.to)}`,s:`Up to ${Math.round(D.mw.best)}° ${compass16(D.mw.az)} at ${hhmm(D.mw.bestT)}${D.mw.moonUp?', the moon gets in the way for part of it':''}`});
   it.sort((a,b)=>a.u-b.u);
   const bars=D.tx?D.tx.hrs.slice(0,12).map(h=>`<i style="height:${Math.max(8,Math.round((h.chance??0)*100))}%;background:${(h.chance??0)>=.5?'#7ee0b5':'#2b3f5c'}"></i>`).join(''):'';
-  const dot={gold:'#f5b63a',blue:'#6d8fe0',dark:'#7ee0b5',tide:'#4fa8d6'};
+  const dot={gold:'#f5b63a',blue:'#6d8fe0',dark:'#7ee0b5',tide:'#4fa8d6',mw:'#e8c36a'};
   const rows=it.map((x,i)=>{const c1=skyCol(sunAlt(x.u,D.lat,D.lon)),c2=skyCol(sunAlt((it[i+1]||x).u,D.lat,D.lon)),last=i===it.length-1;
     const dc=x.now?'#ff9a3d':x.big==='sun'?'#f07b3f':x.moon?'#e8e2cf':x.c?dot[x.c]:x.strong?'#f5b63a':'#9fb1c4';
     const body=x.big==='sun'?`<div class="ta-sun">${x.score!=null?`<em class="ta-ring">${x.score}</em>`:''}<div><b>${x.t}</b><span>${esc(x.s)}</span></div></div>`
       :x.big==='stars'?`<div class="ta-win"><div class="ta-wh"><b>${x.t}</b><em>${hhmm(D.win.a).slice(0,2)}–${hhmm(D.win.b).slice(0,2)}h</em></div><div class="ta-bars">${bars}</div><span>${esc(x.s)}</span></div>`
       :`<div class="ta-ev">${x.moon?moonImg(D.il.phase,'ta-moon',88):''}<div><b class="${x.c||''}">${x.t}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></div>`;
     return `<div class="ta-row${x.now?' now':''}"><div class="ta-t">${x.now?hhmm(x.u):hhmm(x.u)}</div><div class="ta-rail"><i style="background:${c1}"></i><b style="background:${dc}${x.now?';box-shadow:0 0 0 4px #ff9a3d33':''}"></b>${last?'':`<i class="f" style="background:linear-gradient(${c1},${c2})"></i>`}</div><div class="ta-body">${body}</div></div>`}).join('');
-  const s0=D.suns[0];const chips=[s0&&s0.sc?`<span class="c1">${s0.kind==='set'?'Sunset':'Sunrise'} ${s0.sc.score} · ${grade(s0.sc.score).toLowerCase()}</span>`:'',D.tScore!=null?`<span class="c2">${D.win?`Stars ${D.tx.best}h clear`:`Stars ${D.tScore}%`}</span>`:'',`<span class="c3">Moon ${Math.round(D.il.fraction*100)}%</span>`].join('');
+  const s0=D.suns[0];const chips=[s0&&s0.sc?`<span class="c1">${s0.kind==='set'?'Sunset':'Sunrise'} ${s0.sc.score} · ${grade(s0.sc.score).toLowerCase()}</span>`:'',D.tScore!=null?`<span class="c2">${D.win?`Stars ${D.tx.best}h clear`:`Stars ${D.tScore}%`}</span>`:'',`<span class="c3">Moon ${Math.round(D.il.fraction*100)}%</span>`,D.mw?`<span class="c4">${D.mw.txt}</span>`:'',``].join('');
   const nb=D.nl.map(o=>`<i style="height:${Math.max(8,o.s??0)}%;background:${o===D.later?'#7ee0b5':'#2b3f5c'}"></i>`).join('');
   return `<div class="hA"><div class="ta-top"><div class="ta-k">${fDate(D.now,{weekday:'short',day:'numeric',month:'short'})} · your next 24 hours</div><h2>${verdict(D)}</h2><div class="ta-chips">${chips}</div></div>
     <div class="ta-line">${rows}</div>
@@ -1982,7 +1992,7 @@ function homeHorizon(D){
   const ticks=D.next12.slice(0,12).filter((h,i)=>i%2===0).map(h=>`<span>${hhmm(h.u).slice(0,2)}</span>`).join('');
   const bars=D.nl.map(o=>`<div><i style="height:${Math.max(6,Math.round((o.s??0)*0.7))}px;background:${o.s!=null&&o.s>=50?'#2f9e74':o.s!=null&&o.s>=25?'#b8dccb':'var(--line)'}"></i><span>${o.name}</span><em>${o.s!=null?o.s+'%':'–'}</em></div>`).join('');
   return `<div class="hB"><div class="hb-pan" style="background:linear-gradient(180deg,${g[0]} 0%,${g[1]} 45%,${g[2]} 80%)">${svg}${lab}</div>
-    <div class="hb-head"><h2>${head}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div>
+    <div class="hb-head"><h2>${head}</h2>${sub?`<p>${esc(sub)}</p>`:''}${D.mw?`<a class="hb-mw" href="#astro">${D.mw.from?`Milky Way core ${hhmm(D.mw.from)}–${hhmm(D.mw.to)}, up to ${Math.round(D.mw.best)}° ${compass16(D.mw.az)}`:'Milky Way core not visible tonight'}</a>`:''}</div>
     <div class="hb-cards">${cards}</div>
     ${band?`<a class="card hb-box" href="#weather"><div class="hrow"><b>Sky for the next 12 hours</b><span class="mute">cloud %</span></div><div class="hb-band">${band}</div><div class="hb-ticks">${ticks}</div>${D.h0?`<p class="mute">Wind ${compass(D.h0.wd)} ${W(D.h0.w)} ${wu()}${ok(D.h0.gu)?`, gusts ${W(D.h0.gu)}`:''} · ${gk(D.h0.gu)}</p>`:''}</a>`:''}
     ${D.nl.length?`<a class="card hb-box" href="#astro"><b>Clear-sky chance, next nights</b><div class="hb-bars">${bars}</div></a>`:''}</div>`}
@@ -1999,7 +2009,7 @@ function homeShots(D){
   const L=D.layers||{},tnow=D.T&&tideAt(D.T,D.now),dew=D.tx&&ok(D.tx.dew)?(D.tx.dew<=2?'High':D.tx.dew<=4?'Moderate':'Low'):'–';
   const cond=[['Wind',D.h0?`${compass(D.h0.wd)} ${W(D.h0.w)}${ok(D.h0.gu)?' · gusts '+W(D.h0.gu):''}`:'–'],['Temperature',D.h0&&ok(D.h0.t)?`${T(D.h0.t)}° now${D.tmin<99?', low '+T(D.tmin)+'°':''}`:'–'],
     ['Cloud layers',ok(L.l)?`${Math.round(L.l)} / ${Math.round(L.m)} / ${Math.round(L.h)}%`:'–'],['Tide',tnow?`${cap(tnow.rising?'rising':'falling')}, ${tm(tnow.h)}`:'–'],
-    ['Dew risk',dew],['Seeing',D.tx&&ok(D.tx.see)?seeCls(D.tx.see)[1]:'–']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+    ['Dew risk',dew],['Seeing',D.tx&&ok(D.tx.see)?seeCls(D.tx.see)[1]:'–'],['Milky Way core',D.mw?(D.mw.from?`${hhmm(D.mw.from)}–${hhmm(D.mw.to)}`:'Not visible tonight'):'–']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
   return `<div class="hC"><div class="hc-k">${fDate(D.now,{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}</div><h2>TODAY'S BEST<br>SHOTS</h2>
     <div class="hc-list">${good.length?good.map(card).join(''):'<p class="hc-none">Nothing stands out in the next 24 hours. The forecasts update through the day, so check back later.</p>'}
     ${skip.length?`<div class="hc-skips"><div class="hc-sk">${good.length?'Probably not worth it':'Not looking good'}</div>${skip.map(x=>`<a class="hc-skip" href="${x.href}"><div><strong>${cap(x.title.toLowerCase())}</strong><em>${x.when.split(' · ')[0]}</em></div><span>${esc(x.why)}</span></a>`).join('')}</div>`:''}</div>
