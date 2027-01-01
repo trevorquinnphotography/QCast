@@ -201,11 +201,14 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
 .dso .dk{color:var(--mute);font-size:13px;grid-column:1}.dso svg{grid-column:2;grid-row:1/span 3;width:96px;height:46px;align-self:center}
 .dso ul{grid-column:1/-1;margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px}.dso li{max-width:none;margin:0}
 .dso .dsc{font-weight:800}.dmore{margin-top:8px;width:100%}
-.acc{margin-top:22px}.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.acc{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px}.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 16px}
+.acc>:not(summary){margin-left:16px!important;margin-right:16px!important}.acc>:last-child{margin-bottom:14px}.acc .dso{background:var(--bg)}
 .acc>summary::-webkit-details-marker{display:none}.acc>summary>span:first-child{font-weight:800;font-size:17px}
 .acc>summary .accs{margin-left:auto;color:var(--mute);font-size:14px;text-align:right}
 .acc>summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .2s}
-.acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}.acc[open]>summary{margin-bottom:10px}
+.acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}.acc[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.mwmore{margin-top:12px;border-top:1px solid var(--line)}.mwmore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:700;font-size:15px}.mwmore>summary::-webkit-details-marker{display:none}
+.mwmore>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.mwmore[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .nrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
 .nhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:6px}
 .nhead .nsc{margin-left:auto}
@@ -229,8 +232,8 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
   <div id="nlist"></div>
   <div class="nkey"><span><b style="color:var(--ink)">Cloud:</b></span><span><i style="background:#0b1d3a"></i>Clear</span><span><i style="background:#3d5a80"></i>Mixed</span><span><i style="background:#98a6b3"></i>Cloudy</span><span><i style="background:#0b1d3a;box-shadow:inset 0 0 0 4px #0b1d3a,inset 0 0 0 7px #fff6c8"></i>Moon up</span></div>
   <div class="nkey"><span><b style="color:var(--ink)">Seeing:</b></span><span><i style="background:#1b7f5a"></i>Excellent</span><span><i style="background:#5fae6e"></i>Good</span><span><i style="background:#c9a24a"></i>Average</span><span><i style="background:#d9774a"></i>Poor</span><span><i style="background:#b23a48"></i>Bad</span></div>
-  <details class="acc" id="mwd"><summary><span>Milky Way core</span><span class="accs" id="mwsum"></span></summary>
-  <div id="mw"><div class="card mute">Working out when the core is up…</div></div></details>
+  <h3 style="margin:22px 0 8px;font-size:17px">Milky Way core</h3>
+  <div id="mw"><div class="card mute">Working out when the core is up…</div></div>
   <details class="acc" id="dsod"><summary><span>Deep-sky targets tonight</span><span class="accs" id="dsosum"></span></summary>
   <p class="mute" id="dsonote" style="font-size:14px;margin:0 0 8px"></p>
   <div class="seg" id="dsof" role="radiogroup" aria-label="Kind of target"><button role="radio" aria-checked="true" data-f="all">All</button><button role="radio" aria-checked="false" data-f="gal">Galaxies</button><button role="radio" aria-checked="false" data-f="neb">Nebulae</button><button role="radio" aria-checked="false" data-f="cl">Clusters</button></div>
@@ -1224,7 +1227,7 @@ function renderAstro(){
    when it's at least 3° up while the sun is 15° or more below the horizon
    (dark enough for the core to show in photos). Worked out for a year ahead. */
 const MW_RA=17.76,MW_DEC=-29.0,MW_ALT=3,MW_SUN=-15;
-let mwCache=null;
+let mwCache=null,mwOpen=store.get('mwopen',false);
 function mwDay(dayStartUtc){
   const R=Math.PI/180;let up=[],best=-90,bestT=null,bestAz=0,moonOk=0,ill=null,why='below';
   for(let t=dayStartUtc+12*3600;t<dayStartUtc+36*3600;t+=900){
@@ -1251,7 +1254,6 @@ function mwTonight(){
 const fDay=u=>new Date((u+tz)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 function renderMW(){
   if(!window.SunCalc)return;
-  {const m=mwTonight();$('#mwsum').textContent=m?(m.from?m.txt.replace('Core','Up'):'Not visible tonight'):''}
   const Y=mwYear(),T=Y.days[0],now=Date.now()/1000;
   if(Y.maxAlt<MW_ALT+1){$('#mw').innerHTML=`<div class="card"><div class="mwst">Never up from here</div><p class="mute">The galactic core is far south in the sky (declination −29°), and from ${esc(place.name)} it never rises more than ${Math.max(0,Math.round(Y.maxAlt))}° above the horizon. The rest of the Milky Way still arches overhead.</p></div>`;return}
   // tonight
@@ -1274,8 +1276,10 @@ function renderMW(){
   $('#mw').innerHTML=`<div class="card"><div class="mwst">${st}</div><p class="mute" style="margin:0">${sub}</p>
     <div class="mwyr" role="img" aria-label="Longest time the core is up in darkness, each month">${months.map(m=>`<div title="${m.h?m.h.toFixed(1)+'h':'not up in darkness'}">${m.h?`<span style="font-size:10px">${m.h>=1?Math.round(m.h)+'h':Math.round(m.h*60)+'m'}</span>`:''}<i class="${m.h?'on':''}" style="height:${m.h?8+m.h/mh*40:3}px"></i>${new Date(m.k+'-15T12:00:00Z').toLocaleDateString('en',{month:'narrow',timeZone:'UTC'})}</div>`).join('')}</div>
     <p class="mute" style="font-size:12px;margin:6px 0 0">Bars: the longest the core is up in a dark sky on any night that month.</p>
-    ${wins.length?`<h4 style="margin:14px 0 0;font-size:15px">Next good dates</h4><ul class="mwwin">${wins.slice(0,3).map(winTxt).join('')}</ul>`:'<p class="mute">No moon-free nights with the core up in darkness in the next year.</p>'}
-    <p class="mute" style="font-size:13px;margin:12px 0 0">The core is the brightest part of the Milky Way, in Sagittarius. From ${esc(place.name)} it never gets more than about ${Math.round(Y.maxAlt)}° up, so you need a clear, low view to the south, like out over the sea. "Dark" here means the sun at least 15° below the horizon. The rest of the Milky Way arches overhead all year: in winter its fainter outer arm runs through Cassiopeia, Perseus and Auriga.</p></div>`;
+    <details class="mwmore"${mwOpen?' open':''}><summary>${wins.length?`Next good dates: ${fDay(wins[0].a.u)}${wins[0].b.u>wins[0].a.u?' – '+fDay(wins[0].b.u):''}`:'More about the core'}</summary>
+    ${wins.length?`<ul class="mwwin" style="margin-top:0">${wins.slice(0,3).map(winTxt).join('')}</ul>`:'<p class="mute">No moon-free nights with the core up in darkness in the next year.</p>'}
+    <p class="mute" style="font-size:13px;margin:12px 0 4px">The core is the brightest part of the Milky Way, in Sagittarius. From ${esc(place.name)} it never gets more than about ${Math.round(Y.maxAlt)}° up, so you need a clear, low view to the south, like out over the sea. "Dark" here means the sun at least 15° below the horizon. The rest of the Milky Way arches overhead all year: in winter its fainter outer arm runs through Cassiopeia, Perseus and Auriga.</p></details></div>`;
+  $('#mw').querySelector('.mwmore')?.addEventListener('toggle',e=>{mwOpen=e.target.open;store.set('mwopen',mwOpen)});
 }
 
 /* ---------- deep-sky targets ----------
@@ -1358,13 +1362,13 @@ function renderDSO(){
     return `<div class="dso"><h4>${esc(o.name)}${o.name!==o.id?`<small>${esc(o.id)}</small>`:''}</h4>
       <div class="dk">${o.kind[0]} in ${esc(o.con)} · magnitude ${o.mag} · ${o.size>=60?(o.size/60).toFixed(1).replace('.0','')+'°':Math.round(o.size)+'′'} across</div>
       ${dsoSpark(o,D.ts)}
-      <ul><li>${o.maxT<=D.ts[0]?`<span class="dsc">${Math.round(o.maxA)}° high</span> at dark, ${dsoDir(o)}, then sinking`:o.maxT>=D.ts[D.ts.length-1]?`<span class="dsc">Rising to ${Math.round(o.maxA)}°</span> by dawn, ${dsoDir(o)}`:`<span class="dsc">Highest ${Math.round(o.maxA)}°</span> at ${hhmm(o.maxT)}, ${dsoDir(o)}`}${o.from?` · above 25° ${hhmm(o.from)}–${hhmm(Math.min(o.to,D.n.end))}`:''}</li>
+      <ul><li>${o.maxT<=D.ts[0]?`<span class="dsc">${Math.round(o.maxA)}° high</span> ${started?'now':'at dark'}, ${dsoDir(o)}, then sinking`:o.maxT>=D.ts[D.ts.length-1]?`<span class="dsc">Rising to ${Math.round(o.maxA)}°</span> by dawn, ${dsoDir(o)}`:`<span class="dsc">Highest ${Math.round(o.maxA)}°</span> at ${hhmm(o.maxT)}, ${dsoDir(o)}`}${o.from?` · above 25° ${hhmm(o.from)}–${hhmm(Math.min(o.to,D.n.end))}`:''}</li>
       <li>${o.clear!=null?`${Math.round(o.clear*100)}% chance clear while it's up · `:''}${moonTxt}</li>
       <li class="mute">Frame it with ${lensFor(o.size)}</li></ul></div>`}).join('')}</div>${L.length>8?`<button class="dmore" id="dsomore">${dsoAll?'Show fewer':`Show all ${L.length}`}</button>`:''}`
     :'<div class="card mute">None of these are well placed tonight.</div>';
 }
 /* the two fold-away Astro sections remember whether they were open */
-for(const id of ['mwd','dsod']){const d=$('#'+id);if(d){d.open=store.get('acc_'+id,false);d.addEventListener('toggle',()=>store.set('acc_'+id,d.open))}}
+for(const id of ['dsod']){const d=$('#'+id);if(d){d.open=store.get('acc_'+id,false);d.addEventListener('toggle',()=>store.set('acc_'+id,d.open))}}
 $('#dsof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dsoF=b.dataset.f;dsoAll=false;
   $('#dsof').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));renderDSO()});
 $('#dso').addEventListener('click',e=>{if(e.target.closest('#dsomore')){dsoAll=!dsoAll;renderDSO()}});
