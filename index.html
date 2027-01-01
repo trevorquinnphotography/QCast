@@ -203,6 +203,8 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
 .dso .dsc{font-weight:800}.dmore{margin-top:8px;width:100%}
 .acc{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px}.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 16px}
 .acc>:not(summary){margin-left:16px!important;margin-right:16px!important}.acc>:last-child{margin-bottom:14px}.acc .dso{background:var(--bg)}
+.dsow:not(.open) #dsonote,.dsow:not(.open) #dsof,.dsow:not(.open) #dsomore{display:none}.dsow:not(.open) .dso:nth-child(n+2){display:none}
+@media(min-width:760px){.dsow:not(.open) .dso:nth-child(2){display:grid}}.dsow .dsog{margin-top:0}#dsonote+.seg{margin-top:4px}
 .acc>summary::-webkit-details-marker{display:none}.acc>summary>span:first-child{font-weight:800;font-size:17px}
 .acc>summary .accs{margin-left:auto;color:var(--mute);font-size:14px;text-align:right}
 .acc>summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .2s}
@@ -234,11 +236,13 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
   <div class="nkey"><span><b style="color:var(--ink)">Seeing:</b></span><span><i style="background:#1b7f5a"></i>Excellent</span><span><i style="background:#5fae6e"></i>Good</span><span><i style="background:#c9a24a"></i>Average</span><span><i style="background:#d9774a"></i>Poor</span><span><i style="background:#b23a48"></i>Bad</span></div>
   <h3 style="margin:22px 0 8px;font-size:17px">Milky Way core</h3>
   <div id="mw"><div class="card mute">Working out when the core is up…</div></div>
-  <details class="acc" id="dsod"><summary><span>Deep-sky targets tonight</span><span class="accs" id="dsosum"></span></summary>
+  <h3 style="margin:22px 0 8px;font-size:17px">Deep-sky targets tonight</h3>
+  <div class="dsow" id="dsow">
   <p class="mute" id="dsonote" style="font-size:14px;margin:0 0 8px"></p>
   <div class="seg" id="dsof" role="radiogroup" aria-label="Kind of target"><button role="radio" aria-checked="true" data-f="all">All</button><button role="radio" aria-checked="false" data-f="gal">Galaxies</button><button role="radio" aria-checked="false" data-f="neb">Nebulae</button><button role="radio" aria-checked="false" data-f="cl">Clusters</button></div>
   <div id="dso"></div>
-  </details>
+  <button class="dmore" id="dsotog" aria-expanded="false">More targets</button>
+  </div>
   <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:28px">How seeing and transparency are worked out</summary>
     <p><b>Seeing</b> is how steady the air is: poor seeing makes stars twinkle and planets blur at high magnification. The app estimates it in arcseconds from the jet stream speed (winds around 9–12 km up), how much the wind changes with height between about 1.5 km and 10 km, and surface wind. It uses ECMWF and GFS upper-air winds. Lower is better: under 1.3″ is excellent, and 2–3″ is typical for Ireland.</p>
     <p><b>Transparency</b> is how clear the air is between you and the stars, which matters most for faint galaxies and nebulae. It's scored from total water vapour in the air, humidity at 3–9 km (thin haze and cirrus forming), and dust and smoke (aerosol optical depth from the Copernicus CAMS forecast).</p>
@@ -1351,9 +1355,8 @@ function dsoSpark(o,ts){const W=96,H=46,y=a=>H-3-clamp(a,0,90)/90*(H-6),xs=i=>i/
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="0" y="${y(90)}" width="${W}" height="${y(25)-y(90)}" fill="var(--line)" opacity=".45" rx="3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="${o.alts.map((a,i)=>xs(i).toFixed(1)+','+y(a).toFixed(1)).join(' ')}"/><line x1="0" x2="${W}" y1="${y(25)}" y2="${y(25)}" stroke="var(--mute)" stroke-width=".6" stroke-dasharray="2 2"/></svg>`}
 function renderDSO(){
   const D=window.SunCalc&&dsoTonight();
-  if(!D){$('#dsosum').textContent='None tonight';$('#dsonote').textContent='No astronomical darkness tonight, so there are no deep-sky targets to suggest.';$('#dso').innerHTML='';$('#dsof').hidden=true;return}
-  $('#dsof').hidden=false;
-  $('#dsosum').textContent=D.list.length?`Top pick: ${D.list[0].name}`:'';
+  if(!D){$('#dsotog').hidden=true;$('#dsonote').textContent='No astronomical darkness tonight, so there are no deep-sky targets to suggest.';$('#dso').innerHTML='';$('#dsof').hidden=true;return}
+  $('#dsof').hidden=false;$('#dsotog').hidden=D.list.length<2;
   const L=D.list.filter(o=>dsoF==='all'||o.kind[1]===dsoF),show=dsoAll?L:L.slice(0,8);
   const started=D.n.start<=Date.now()/1000;
   $('#dsonote').textContent=`The best-placed targets ${started?'for the rest of tonight':'tonight'}, ${hhmm(Math.max(D.n.start,D.ts[0]))}–${hhmm(D.n.end)}, from ${place.name}: ranked on how high they get and for how long, the chance of clear sky then, and the moon (${Math.round(D.ill*100)}% lit). The line shows each one's height through the night; the shaded band is above 25°.`;
@@ -1368,7 +1371,8 @@ function renderDSO(){
     :'<div class="card mute">None of these are well placed tonight.</div>';
 }
 /* the two fold-away Astro sections remember whether they were open */
-for(const id of ['dsod']){const d=$('#'+id);if(d){d.open=store.get('acc_'+id,false);d.addEventListener('toggle',()=>store.set('acc_'+id,d.open))}}
+{const w=$('#dsow'),b=$('#dsotog'),set=o=>{w.classList.toggle('open',o);b.textContent=o?'Fewer targets':'More targets';b.setAttribute('aria-expanded',String(o))};
+  set(store.get('dsoopen',false));b.addEventListener('click',()=>{const o=!w.classList.contains('open');store.set('dsoopen',o);set(o);if(!o){dsoAll=false;dsoF='all';$('#dsof').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.f==='all')));renderDSO();w.scrollIntoView({block:'nearest'})}})}
 $('#dsof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dsoF=b.dataset.f;dsoAll=false;
   $('#dsof').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));renderDSO()});
 $('#dso').addEventListener('click',e=>{if(e.target.closest('#dsomore')){dsoAll=!dsoAll;renderDSO()}});
