@@ -189,6 +189,13 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
 .nfacts b{display:block;font-size:15px}
 .nkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px;align-items:center}
 .nkey i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.seg#dsof{max-width:460px}#dsof button{font-size:14px;padding:0 6px}
+.dsog{display:grid;gap:8px;margin-top:10px}@media(min-width:760px){.dsog{grid-template-columns:1fr 1fr}}
+.dso{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:1fr 96px;gap:2px 12px}
+.dso h4{margin:0;font-size:16px;grid-column:1}.dso h4 small{font-weight:600;color:var(--mute);font-size:13px;margin-left:4px}
+.dso .dk{color:var(--mute);font-size:13px;grid-column:1}.dso svg{grid-column:2;grid-row:1/span 3;width:96px;height:46px;align-self:center}
+.dso ul{grid-column:1/-1;margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px}.dso li{max-width:none;margin:0}
+.dso .dsc{font-weight:800}.dmore{margin-top:8px;width:100%}
 .nrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
 .nhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:6px}
 .nhead .nsc{margin-left:auto}
@@ -199,6 +206,10 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
   <p class="mute" style="margin-top:-6px">Only the hours of astronomical darkness, when the sun is more than 18° below the horizon. Each block is one hour: its colour is the chance of clear sky, from how many models forecast less than 25% total cloud. A small dot means the moon is up.</p>
   <div class="nights" id="nights"></div>
   <div id="nlist"></div>
+  <h3 style="margin:22px 0 4px;font-size:17px">Deep-sky targets tonight</h3>
+  <p class="mute" id="dsonote" style="font-size:14px;margin:0 0 8px"></p>
+  <div class="seg" id="dsof" role="radiogroup" aria-label="Kind of target"><button role="radio" aria-checked="true" data-f="all">All</button><button role="radio" aria-checked="false" data-f="gal">Galaxies</button><button role="radio" aria-checked="false" data-f="neb">Nebulae</button><button role="radio" aria-checked="false" data-f="cl">Clusters</button></div>
+  <div id="dso"></div>
   <h3 style="margin:22px 0 8px;font-size:17px">Clear-sky map</h3>
   <div id="amap" class="smap" role="img" aria-label="Cloud cover map for the hours of darkness"></div>
   <div class="rctl" id="actl">
@@ -1186,10 +1197,99 @@ function renderAstro(){
       </div>${ok(x.see)||ok(x.tr)?`<p class="mute" style="font-size:13px;margin:8px 0 0">Seeing and transparency are for the clearest hours of the night.</p>`:''}${n.start<=now?seeRateRow(n):''}</div>`};
   $('#nights').innerHTML=ns.slice(0,2).map(big).join('');
   renderAlog();
+  renderDSO();
   $('#nlist').innerHTML=ns.slice(2).map(n=>{const x=n.start?nightDetail(n):null,has=x&&x.known;
     return `<div class="nrow"><div class="nhead"><b>${esc(title(n))}</b>${n.start?`<span class="mute">${hhmm(n.start)}–${hhmm(n.end)}</span>`:''}<span class="nsc">${has?`<b>${x.score}%</b> clear${ok(x.see)?` · <span style="color:${seeCls(x.see)[2]};font-weight:700">${seeCls(x.see)[1]}</span> seeing`:''}`:''}</span></div>
       ${has?blocks(x)+seeBlocks(x)+hourLabels(x):`<span class="mute">${n.start?'No forecast yet':'No astronomical darkness'}</span>`}</div>`}).join('');
 }
+
+/* ---------- deep-sky targets ----------
+   A list of well-known galaxies, nebulae and clusters (J2000 positions).
+   For tonight's dark hours each one is scored on how high it gets and for how
+   long, the chance of clear sky while it's up, and how much the moon will wash it out. */
+const DSO=[
+ // [id, name, kind, RA hours, Dec degrees, magnitude, size in arcmin, constellation]
+ ['M31','Andromeda Galaxy','gal',0.712,41.27,3.4,178,'Andromeda'],['M33','Triangulum Galaxy','gal',1.565,30.66,5.7,73,'Triangulum'],
+ ['M81/M82',"Bode's and Cigar galaxies",'gal',9.928,69.35,6.9,45,'Ursa Major'],['M101','Pinwheel Galaxy','gal',14.053,54.35,7.9,29,'Ursa Major'],
+ ['M51','Whirlpool Galaxy','gal',13.498,47.2,8.4,11,'Canes Venatici'],['M104','Sombrero Galaxy','gal',12.667,-11.62,8.0,9,'Virgo'],
+ ['M63','Sunflower Galaxy','gal',13.263,42.03,8.6,13,'Canes Venatici'],['M64','Black Eye Galaxy','gal',12.945,21.68,8.5,10,'Coma Berenices'],
+ ['M106','M106','gal',12.317,47.3,8.4,19,'Canes Venatici'],['M65/M66','Leo Triplet','gal',11.327,13.2,8.9,40,'Leo'],
+ ['M84/M86',"Markarian's Chain",'gal',12.45,13.2,8.9,90,'Virgo'],['NGC 891','NGC 891, edge-on galaxy','gal',2.377,42.35,9.9,13,'Andromeda'],
+ ['NGC 4565','Needle Galaxy','gal',12.605,25.99,9.6,16,'Coma Berenices'],['NGC 2403','NGC 2403','gal',7.615,65.6,8.9,22,'Camelopardalis'],
+ ['M94','M94','gal',12.848,41.12,8.2,11,'Canes Venatici'],['M74','Phantom Galaxy','gal',1.612,15.78,9.4,10,'Pisces'],
+ ['M77','Cetus A','gal',2.712,-0.01,8.9,7,'Cetus'],['M83','Southern Pinwheel','gal',13.617,-29.87,7.5,13,'Hydra'],
+ ['M42','Orion Nebula','neb',5.588,-5.39,4.0,85,'Orion'],['IC 434','Horsehead and Flame nebulae','neb',5.683,-2.2,7.0,60,'Orion'],
+ ['NGC 2237','Rosette Nebula','neb',6.538,5.05,9.0,80,'Monoceros'],['NGC 1499','California Nebula','neb',4.057,36.42,6.0,160,'Perseus'],
+ ['IC 1805','Heart Nebula','neb',2.557,61.45,6.5,150,'Cassiopeia'],['IC 1848','Soul Nebula','neb',2.853,60.42,6.5,150,'Cassiopeia'],
+ ['NGC 7000','North America and Pelican','neb',20.988,44.52,4.0,120,'Cygnus'],['NGC 6960/6992','Veil Nebula','snr',20.94,31.2,7.0,180,'Cygnus'],
+ ['NGC 6888','Crescent Nebula','neb',20.2,38.35,7.4,18,'Cygnus'],['IC 1396',"Elephant's Trunk Nebula",'neb',21.652,57.5,3.5,170,'Cepheus'],
+ ['M8','Lagoon Nebula','neb',18.06,-24.38,6.0,90,'Sagittarius'],['M20','Trifid Nebula','neb',18.04,-22.97,6.3,28,'Sagittarius'],
+ ['M16','Eagle Nebula','neb',18.313,-13.82,6.0,35,'Serpens'],['M17','Omega Nebula','neb',18.347,-16.17,6.0,46,'Sagittarius'],
+ ['M57','Ring Nebula','pn',18.893,33.03,8.8,1.4,'Lyra'],['M27','Dumbbell Nebula','pn',19.993,22.72,7.4,8,'Vulpecula'],
+ ['NGC 7293','Helix Nebula','pn',22.493,-20.84,7.6,16,'Aquarius'],['M97','Owl Nebula','pn',11.247,55.02,9.9,3.4,'Ursa Major'],
+ ['M1','Crab Nebula','snr',5.575,22.01,8.4,7,'Taurus'],['NGC 7635','Bubble Nebula','neb',23.345,61.2,10,15,'Cassiopeia'],
+ ['NGC 281','Pacman Nebula','neb',0.88,56.62,7.4,35,'Cassiopeia'],['NGC 7023','Iris Nebula','ref',21.027,68.17,7.1,18,'Cepheus'],
+ ['NGC 2264','Cone Nebula and Christmas Tree','neb',6.685,9.88,3.9,60,'Monoceros'],['IC 443','Jellyfish Nebula','snr',6.283,22.52,12,50,'Gemini'],
+ ['IC 405','Flaming Star Nebula','neb',5.27,34.27,6.0,37,'Auriga'],['NGC 2359',"Thor's Helmet",'neb',7.308,-13.2,11.5,10,'Canis Major'],
+ ['M45','Pleiades','oc',3.783,24.12,1.6,110,'Taurus'],['NGC 869/884','Double Cluster','oc',2.342,57.13,4.3,60,'Perseus'],
+ ['M44','Beehive Cluster','oc',8.668,19.98,3.7,95,'Cancer'],['M35','M35','oc',6.148,24.33,5.3,28,'Gemini'],['M37','M37','oc',5.872,32.55,6.2,24,'Auriga'],
+ ['M11','Wild Duck Cluster','oc',18.852,-6.27,5.8,14,'Scutum'],['M13','Great Hercules Cluster','gc',16.695,36.46,5.8,20,'Hercules'],
+ ['M92','M92','gc',17.285,43.14,6.4,14,'Hercules'],['M3','M3','gc',13.703,28.38,6.2,18,'Canes Venatici'],['M5','M5','gc',15.31,2.08,5.7,23,'Serpens'],
+ ['M15','M15','gc',21.5,12.17,6.2,18,'Pegasus'],['M2','M2','gc',21.558,-0.82,6.5,16,'Aquarius']];
+const DKIND={gal:['Galaxy','gal',1],neb:['Nebula','neb',0.75],ref:['Reflection nebula','neb',1],pn:['Planetary nebula','neb',0.5],snr:['Supernova remnant','neb',0.8],oc:['Open cluster','cl',0.3],gc:['Globular cluster','cl',0.45]};
+/* the showpieces most people want to photograph get a head start in the ranking */
+const DFAME=new Set(['M31','M33','M81/M82','M101','M51','M104','M42','IC 434','NGC 2237','NGC 1499','IC 1805','IC 1848','NGC 7000','NGC 6960/6992','IC 1396','M8','M16','M57','M27','M1','M45','NGC 869/884','M13','M65/M66']);
+let dsoF='all',dsoAll=false;
+function altAz(raH,dec,u,lat,lon){
+  const R=Math.PI/180,d=u/86400+2440587.5-2451545,lst=(280.46061837+360.98564736629*d+lon)%360,H=(lst-raH*15)*R,f=lat*R,de=dec*R;
+  const alt=Math.asin(Math.sin(f)*Math.sin(de)+Math.cos(f)*Math.cos(de)*Math.cos(H));
+  const az=(Math.atan2(-Math.sin(H)*Math.cos(de),Math.sin(de)*Math.cos(f)-Math.cos(de)*Math.sin(f)*Math.cos(H))/R+360)%360;
+  return [alt/R,az]}
+function lensFor(arcmin){const f=458/(arcmin/60); /* full-frame: target about a third of the frame's height */
+  return f<=40?'a wide lens':f<=150?'a 50–135 mm lens':f<=350?'a 200–300 mm lens':f<=700?'a 400–600 mm lens or small telescope':f<=1500?'a telescope, around 1000 mm':'a long telescope, 1500 mm or more'}
+function dsoTonight(){
+  const now=Date.now()/1000,n=nights().find(x=>x.start&&!x.past);if(!n)return null;
+  const x=nightDetail(n),ch=new Map((x?.hrs||[]).map(h=>[h.u,h.chance]));
+  const t0=Math.max(n.start,Math.floor(now/900)*900),ts=[];for(let t=t0;t<=n.end;t+=900)ts.push(t);if(ts.length<2)return null;
+  const R=Math.PI/180,ill=x?.ill??SunCalc.getMoonIllumination(new Date((n.start+n.end)/2*1000)).fraction;
+  const moon=ts.map(t=>{const m=SunCalc.getMoonPosition(new Date(t*1000),place.lat,place.lon);return [m.altitude/R,(m.azimuth/R+180)%360]});
+  const chance=t=>{let v=ch.get(Math.round(t/3600)*3600);if(v==null)v=ch.get(Math.floor(t/3600)*3600);return v};
+  const list=DSO.map(([id,name,k,ra,dec,mag,size,con])=>{
+    const kind=DKIND[k];let good=0,cfs=[],maxA=-90,maxT=null,maxAz=0,up=[],moonUpGood=0,clr=[],alts=[];
+    ts.forEach((t,i)=>{const [a,az]=altAz(ra,dec,t,place.lat,place.lon);alts.push(a);if(a>maxA){maxA=a;maxT=t;maxAz=az}
+      if(a<25)return;up.push(t);
+      const [ma,maz]=moon[i],mUp=ma>0&&ill>0.08,sep=mUp?Math.acos(clamp(Math.sin(a*R)*Math.sin(ma*R)+Math.cos(a*R)*Math.cos(ma*R)*Math.cos((az-maz)*R),-1,1))/R:180;
+      const mf=mUp?1-kind[2]*ill*(0.55+0.45*clamp((70-sep)/60,0,1)):1,c=chance(t),cf=c==null?0.6:c;
+      if(mUp)moonUpGood++;if(c!=null)clr.push(c);
+      cfs.push(cf);good+=clamp((a-15)/25,0,1)*mf*0.25});
+    const bright=clamp((10.5-mag)/7,0,1);
+    return {id,name,k,kind,mag,size,con,good,score:Math.min(good,2.5)*(cfs.length?cfs.reduce((a,b)=>a+b,0)/cfs.length:0)*(0.6+0.4*bright)*(DFAME.has(id)?1:0.6),maxA,maxT,maxAz,alts,
+      from:up[0],to:up.length?up[up.length-1]+900:null,hUp:up.length/4,moonShare:up.length?moonUpGood/up.length:0,clear:clr.length?clr.reduce((a,b)=>a+b,0)/clr.length:null}});
+  return {n,ill,ts,list:list.filter(o=>o.hUp>=0.5).sort((a,b)=>b.score-a.score)};
+}
+const dsoDir=o=>o.maxA>=80?'almost overhead':compass16(o.maxAz);
+function dsoSpark(o,ts){const W=96,H=46,y=a=>H-3-clamp(a,0,90)/90*(H-6),xs=i=>i/(ts.length-1)*W;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="0" y="${y(90)}" width="${W}" height="${y(25)-y(90)}" fill="var(--line)" opacity=".45" rx="3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="${o.alts.map((a,i)=>xs(i).toFixed(1)+','+y(a).toFixed(1)).join(' ')}"/><line x1="0" x2="${W}" y1="${y(25)}" y2="${y(25)}" stroke="var(--mute)" stroke-width=".6" stroke-dasharray="2 2"/></svg>`}
+function renderDSO(){
+  const D=window.SunCalc&&dsoTonight();
+  if(!D){$('#dsonote').textContent='No astronomical darkness tonight, so there are no deep-sky targets to suggest.';$('#dso').innerHTML='';$('#dsof').hidden=true;return}
+  $('#dsof').hidden=false;
+  const L=D.list.filter(o=>dsoF==='all'||o.kind[1]===dsoF),show=dsoAll?L:L.slice(0,8);
+  const started=D.n.start<=Date.now()/1000;
+  $('#dsonote').textContent=`The best-placed targets ${started?'for the rest of tonight':'tonight'}, ${hhmm(Math.max(D.n.start,D.ts[0]))}–${hhmm(D.n.end)}, from ${place.name}: ranked on how high they get and for how long, the chance of clear sky then, and the moon (${Math.round(D.ill*100)}% lit). The line shows each one's height through the night; the shaded band is above 25°.`;
+  $('#dso').innerHTML=show.length?`<div class="dsog">${show.map(o=>{
+    const moonTxt=D.ill<0.08?'No moon to worry about':o.moonShare<0.05?'Moon down while it\'s well placed':o.moonShare>0.95?`Moon up the whole time${o.kind[2]>=0.75?', so faint detail will struggle':''}`:`Moon up for ${Math.round(o.moonShare*100)}% of its best time`;
+    return `<div class="dso"><h4>${esc(o.name)}${o.name!==o.id?`<small>${esc(o.id)}</small>`:''}</h4>
+      <div class="dk">${o.kind[0]} in ${esc(o.con)} · magnitude ${o.mag} · ${o.size>=60?(o.size/60).toFixed(1).replace('.0','')+'°':Math.round(o.size)+'′'} across</div>
+      ${dsoSpark(o,D.ts)}
+      <ul><li>${o.maxT<=D.ts[0]?`<span class="dsc">${Math.round(o.maxA)}° high</span> at dark, ${dsoDir(o)}, then sinking`:o.maxT>=D.ts[D.ts.length-1]?`<span class="dsc">Rising to ${Math.round(o.maxA)}°</span> by dawn, ${dsoDir(o)}`:`<span class="dsc">Highest ${Math.round(o.maxA)}°</span> at ${hhmm(o.maxT)}, ${dsoDir(o)}`}${o.from?` · above 25° ${hhmm(o.from)}–${hhmm(Math.min(o.to,D.n.end))}`:''}</li>
+      <li>${o.clear!=null?`${Math.round(o.clear*100)}% chance clear while it's up · `:''}${moonTxt}</li>
+      <li class="mute">Frame it with ${lensFor(o.size)}</li></ul></div>`}).join('')}</div>${L.length>8?`<button class="dmore" id="dsomore">${dsoAll?'Show fewer':`Show all ${L.length}`}</button>`:''}`
+    :'<div class="card mute">None of these are well placed tonight.</div>';
+}
+$('#dsof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dsoF=b.dataset.f;dsoAll=false;
+  $('#dsof').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));renderDSO()});
+$('#dso').addEventListener('click',e=>{if(e.target.closest('#dsomore')){dsoAll=!dsoAll;renderDSO()}});
 const gcls=g=>!ok(g)?'':g>=75?'g3':g>=50?'g2':'';
 function renderStrip(hs,i){
   $('#strip').innerHTML=hs.slice(i,i+24).map((h,j)=>hourCard(h,j?hhmm(h.u):'Now')).join('');
