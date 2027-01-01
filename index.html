@@ -190,6 +190,11 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
 .nkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px;align-items:center}
 .nkey i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .seg#dsof{max-width:460px}#dsof button{font-size:14px;padding:0 6px}
+.mwst{font-size:20px;font-weight:800;margin:2px 0 4px}.mwst+.mute{font-size:14px}
+.mwyr{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0 4px;align-items:end;height:74px}
+.mwyr div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--mute);font-weight:700}
+.mwyr i{display:block;border-radius:4px 4px 2px 2px;background:var(--line);min-height:3px;margin-bottom:3px}.mwyr i.on{background:linear-gradient(#e8c36a,#c98b3c)}
+.mwwin{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}.mwwin li{max-width:none;margin:0;border-top:1px solid var(--line);padding-top:6px}.mwwin b{display:block;font-size:15px}
 .dsog{display:grid;gap:8px;margin-top:10px}@media(min-width:760px){.dsog{grid-template-columns:1fr 1fr}}
 .dso{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:1fr 96px;gap:2px 12px}
 .dso h4{margin:0;font-size:16px;grid-column:1}.dso h4 small{font-weight:600;color:var(--mute);font-size:13px;margin-left:4px}
@@ -206,6 +211,8 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
   <p class="mute" style="margin-top:-6px">Only the hours of astronomical darkness, when the sun is more than 18° below the horizon. Each block is one hour: its colour is the chance of clear sky, from how many models forecast less than 25% total cloud. A small dot means the moon is up.</p>
   <div class="nights" id="nights"></div>
   <div id="nlist"></div>
+  <h3 style="margin:22px 0 8px;font-size:17px">Milky Way core</h3>
+  <div id="mw"><div class="card mute">Working out when the core is up…</div></div>
   <h3 style="margin:22px 0 4px;font-size:17px">Deep-sky targets tonight</h3>
   <p class="mute" id="dsonote" style="font-size:14px;margin:0 0 8px"></p>
   <div class="seg" id="dsof" role="radiogroup" aria-label="Kind of target"><button role="radio" aria-checked="true" data-f="all">All</button><button role="radio" aria-checked="false" data-f="gal">Galaxies</button><button role="radio" aria-checked="false" data-f="neb">Nebulae</button><button role="radio" aria-checked="false" data-f="cl">Clusters</button></div>
@@ -1197,10 +1204,62 @@ function renderAstro(){
       </div>${ok(x.see)||ok(x.tr)?`<p class="mute" style="font-size:13px;margin:8px 0 0">Seeing and transparency are for the clearest hours of the night.</p>`:''}${n.start<=now?seeRateRow(n):''}</div>`};
   $('#nights').innerHTML=ns.slice(0,2).map(big).join('');
   renderAlog();
-  renderDSO();
+  renderDSO();setTimeout(renderMW,0);
   $('#nlist').innerHTML=ns.slice(2).map(n=>{const x=n.start?nightDetail(n):null,has=x&&x.known;
     return `<div class="nrow"><div class="nhead"><b>${esc(title(n))}</b>${n.start?`<span class="mute">${hhmm(n.start)}–${hhmm(n.end)}</span>`:''}<span class="nsc">${has?`<b>${x.score}%</b> clear${ok(x.see)?` · <span style="color:${seeCls(x.see)[2]};font-weight:700">${seeCls(x.see)[1]}</span> seeing`:''}`:''}</span></div>
       ${has?blocks(x)+seeBlocks(x)+hourLabels(x):`<span class="mute">${n.start?'No forecast yet':'No astronomical darkness'}</span>`}</div>`}).join('');
+}
+
+/* ---------- Milky Way core ----------
+   The galactic centre (Sagittarius A*, RA 17h45.6m, Dec −29.0°) seen from here:
+   when it's at least 3° up while the sun is 15° or more below the horizon
+   (dark enough for the core to show in photos). Worked out for a year ahead. */
+const MW_RA=17.76,MW_DEC=-29.0,MW_ALT=3,MW_SUN=-15;
+let mwCache=null;
+function mwDay(dayStartUtc){
+  const R=Math.PI/180;let up=[],best=-90,bestT=null,bestAz=0,moonOk=0,ill=null,why='below';
+  for(let t=dayStartUtc+12*3600;t<dayStartUtc+36*3600;t+=900){
+    const [a,az]=altAz(MW_RA,MW_DEC,t,place.lat,place.lon);if(a<MW_ALT)continue;
+    const sun=SunCalc.getPosition(new Date(t*1000),place.lat,place.lon).altitude/R;if(sun>MW_SUN){why='light';continue}
+    up.push(t);if(a>best){best=a;bestT=t;bestAz=az}
+    const m=SunCalc.getMoonPosition(new Date(t*1000),place.lat,place.lon);if(ill==null)ill=SunCalc.getMoonIllumination(new Date(t*1000)).fraction;
+    if(m.altitude<0||ill<0.25)moonOk++}
+  return {from:up[0]??null,to:up.length?up[up.length-1]+900:null,h:up.length/4,best,bestT,bestAz,ok:moonOk/4,ill,why};
+}
+function mwYear(){
+  const key=`${(+place.lat).toFixed(2)},${(+place.lon).toFixed(2)}|${dk(Date.now()/1000)}`;if(mwCache?.key===key)return mwCache;
+  const d0=Math.floor((Date.now()/1000+tz)/86400)*86400-tz,days=[];
+  for(let i=0;i<366;i++){const u=d0+i*86400;days.push({u,...mwDay(u)})}
+  const maxAlt=90-Math.abs(place.lat-MW_DEC);
+  return mwCache={key,days,maxAlt};
+}
+const fDay=u=>new Date((u+tz)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+function renderMW(){
+  if(!window.SunCalc)return;
+  const Y=mwYear(),T=Y.days[0],now=Date.now()/1000;
+  if(Y.maxAlt<MW_ALT+1){$('#mw').innerHTML=`<div class="card"><div class="mwst">Never up from here</div><p class="mute">The galactic core is far south in the sky (declination −29°), and from ${esc(place.name)} it never rises more than ${Math.max(0,Math.round(Y.maxAlt))}° above the horizon. The rest of the Milky Way still arches overhead.</p></div>`;return}
+  // tonight
+  let st,sub;
+  if(T.h>0&&T.to>now){const live=T.from<=now;
+    st=`${live?'Up now':'Up tonight'}, ${hhmm(Math.max(T.from,live?now:T.from))}–${hhmm(T.to)}`;
+    sub=`Highest ${Math.round(T.best)}° at ${hhmm(T.bestT)}, looking ${compass16(T.bestAz)}. ${T.ill!=null&&T.ill>=0.25?(T.ok>=T.h-0.01?`The moon (${Math.round(T.ill*100)}% lit) is down by then.`:T.ok>0?`The moon (${Math.round(T.ill*100)}% lit) is up for part of it.`:`The moon (${Math.round(T.ill*100)}% lit) is up, so the core will be washed out.`):'The moon won\'t get in the way.'}`}
+  else{st='Not visible tonight';
+    sub=T.why==='light'?'It\'s only above the horizon while the sky is still too bright.':'It\'s below the horizon during the dark hours.'}
+  // windows: runs of days with at least 30 minutes of dark, moon-free core
+  const wins=[];let cur=null;
+  for(const d of Y.days.slice(T.h>0&&T.to>now?0:1)){if(d.ok>=0.5){if(!cur)cur={a:d,b:d,days:[]};cur.b=d;cur.days.push(d)}else if(cur){wins.push(cur);cur=null}}
+  if(cur)wins.push(cur);
+  for(let i=wins.length-1;i>0;i--)if(wins[i].a.u-wins[i-1].b.u<=4*86400){wins[i-1].b=wins[i].b;wins[i-1].days.push(...wins[i].days);wins.splice(i,1)}
+  const winTxt=w=>{const m=w.days.reduce((a,d)=>d.ok>a.ok?d:a),alt=Math.max(...w.days.map(d=>d.best));
+    return `<li><b>${fDay(w.a.u)}${w.b.u>w.a.u?' – '+fDay(w.b.u):''}</b>Best night ${fDay(m.u)}: core up ${hhmm(m.from)}–${hhmm(m.to)}, up to ${Math.round(alt)}° ${compass16(m.bestAz)}${m.ill!=null&&m.ill>=0.25?', moon down':''}.</li>`};
+  // months: longest dark core time in each of the next 12 months
+  const months=[];for(const d of Y.days){const k=dk(d.u).slice(0,7);let m=months.find(x=>x.k===k);if(!m){if(months.length>=12)break;m={k,h:0};months.push(m)}m.h=Math.max(m.h,d.h)}
+  const mh=Math.max(1,...months.map(m=>m.h));
+  $('#mw').innerHTML=`<div class="card"><div class="mwst">${st}</div><p class="mute" style="margin:0">${sub}</p>
+    <div class="mwyr" role="img" aria-label="Longest time the core is up in darkness, each month">${months.map(m=>`<div title="${m.h?m.h.toFixed(1)+'h':'not up in darkness'}">${m.h?`<span style="font-size:10px">${m.h>=1?Math.round(m.h)+'h':Math.round(m.h*60)+'m'}</span>`:''}<i class="${m.h?'on':''}" style="height:${m.h?8+m.h/mh*40:3}px"></i>${new Date(m.k+'-15T12:00:00Z').toLocaleDateString('en',{month:'narrow',timeZone:'UTC'})}</div>`).join('')}</div>
+    <p class="mute" style="font-size:12px;margin:6px 0 0">Bars: the longest the core is up in a dark sky on any night that month.</p>
+    ${wins.length?`<h4 style="margin:14px 0 0;font-size:15px">Next good dates</h4><ul class="mwwin">${wins.slice(0,3).map(winTxt).join('')}</ul>`:'<p class="mute">No moon-free nights with the core up in darkness in the next year.</p>'}
+    <p class="mute" style="font-size:13px;margin:12px 0 0">The core is the brightest part of the Milky Way, in Sagittarius. From ${esc(place.name)} it never gets more than about ${Math.round(Y.maxAlt)}° up, so you need a clear, low view to the south, like out over the sea. "Dark" here means the sun at least 15° below the horizon. The rest of the Milky Way arches overhead all year: in winter its fainter outer arm runs through Cassiopeia, Perseus and Auriga.</p></div>`;
 }
 
 /* ---------- deep-sky targets ----------
