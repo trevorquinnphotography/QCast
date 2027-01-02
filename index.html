@@ -195,6 +195,21 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
 .mwyr div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--mute);font-weight:700}
 .mwyr i{display:block;border-radius:4px 4px 2px 2px;background:var(--line);min-height:3px;margin-bottom:3px}.mwyr i.on{background:linear-gradient(#e8c36a,#c98b3c)}
 .mwwin{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}.mwwin li{max-width:none;margin:0;border-top:1px solid var(--line);padding-top:6px}.mwwin b{display:block;font-size:15px}
+.amodes{max-width:620px}.amodes button{font-size:14px;padding:0 3px;white-space:nowrap;letter-spacing:-.01em}
+.amhint{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:10px;padding:8px 12px;margin:8px 0 0;color:var(--ink)!important;font-size:14px}
+#astrosec[data-amode="mw"] [data-m]:not([data-m~="mw"]),#astrosec[data-amode="deep"] [data-m]:not([data-m~="deep"]),#astrosec[data-amode="planets"] [data-m]:not([data-m~="planets"]),#astrosec[data-amode="aurora"] [data-m]:not([data-m~="aurora"]){display:none!important}
+#astrosec[data-amode="mw"] .hrs.see,#astrosec[data-amode="aurora"] .hrs.see{display:none}
+.plc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:34px 1fr auto;gap:2px 12px;align-items:center}
+.plc+.plc{margin-top:8px}.plc>i,.plc>canvas{grid-column:1;grid-row:1/span 2;}.plc>div:nth-of-type(1),.plc>.pm{grid-column:2}.plc>.pr{grid-column:3}
+.plc i{grid-row:1/span 2;width:28px;height:28px;border-radius:50%;display:block;box-shadow:inset -5px -4px 8px #0006}
+.plc b{font-size:16px}.plc .pm{color:var(--mute);font-size:13px}.plc .pr{grid-row:1/span 2;text-align:right;font-size:13px;color:var(--mute)}.plc .pr b{display:block;font-size:15px;color:var(--ink)}
+.plc.off{opacity:.6}.plnot{font-size:14px;margin:10px 0 0}
+.aur{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.aurbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.aurbig b{font-size:22px}
+.aurrow{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0 4px}.aurrow div{text-align:center;font-size:11px;color:var(--mute);font-weight:700}
+.aurrow i{display:block;height:34px;border-radius:6px;margin-bottom:3px;display:grid;place-items:center;font-style:normal;color:#fff;font-size:12px}
+.aurkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}.aurkey span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.aurdays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.aurdays div{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}.aurdays b{display:block;font-size:15px}
 .dsog{display:grid;gap:8px;margin-top:10px}@media(min-width:760px){.dsog{grid-template-columns:1fr 1fr}}
 .dso{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:1fr 96px;gap:2px 12px}
 .dso h4{margin:0;font-size:16px;grid-column:1}.dso h4 small{font-weight:600;color:var(--mute);font-size:13px;margin-left:4px}
@@ -216,10 +231,34 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
 .nhead .nsc{margin-left:auto}
 .nrow .hrs{margin:0 0 2px}.nrow .hrs div{height:22px}.nrow .hrs.see div{height:8px}.nrow .hrs.hl{margin:0}
 </style>
-<section class="wrap" data-tab="astro">
-  <h2>Clear skies for astrophotography</h2>
-  <p class="mute" style="margin-top:-6px">Only the hours of astronomical darkness, when the sun is more than 18° below the horizon. Each block is one hour: its colour is the chance of clear sky, from how many models forecast less than 25% total cloud. A small dot means the moon is up.</p>
+<section class="wrap" data-tab="astro" id="astrosec">
+  <h2 style="margin-bottom:8px">Astro</h2>
+  <div class="seg amodes" id="amodes" role="radiogroup" aria-label="What are you shooting?">
+    <button role="radio" data-am="mw" aria-checked="false">Milky Way</button><button role="radio" data-am="deep" aria-checked="false">Deep sky</button><button role="radio" data-am="planets" aria-checked="false">Planets</button><button role="radio" data-am="aurora" aria-checked="false">Aurora</button>
+  </div>
+  <p class="mute amhint" id="amhint" hidden>Pick what you're shooting and the tab shows just what matters for it. You can switch any time.</p>
+  <p class="mute" id="amintro" style="margin:10px 0 0"></p>
+  <div id="a-nights">
+  <h3 style="margin:18px 0 8px;font-size:17px" id="nightsh">Tonight and tomorrow</h3>
   <div class="nights" id="nights"></div>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">Only the hours of astronomical darkness count, when the sun is more than 18° below the horizon. Each block is one hour: its colour is the chance of clear sky, from how many models forecast less than 25% total cloud. A small dot means the moon is up.</p>
+  </div>
+  <div id="a-aurora" data-m="aurora"><h3 style="margin:22px 0 8px;font-size:17px">Aurora</h3><div id="aur"><div class="card mute">Loading space weather…</div></div></div>
+  <div id="a-planets" data-m="planets"><h3 style="margin:22px 0 8px;font-size:17px">Planets and the Moon tonight</h3><div id="pla"><div class="card mute">Working out where the planets are…</div></div></div>
+  <div id="a-mw" data-m="mw">
+  <h3 style="margin:22px 0 8px;font-size:17px">Milky Way core</h3>
+  <div id="mw"><div class="card mute">Working out when the core is up…</div></div>
+  </div>
+  <div id="a-dso" data-m="deep">
+  <h3 style="margin:22px 0 8px;font-size:17px">Deep-sky targets tonight</h3>
+  <div class="dsow" id="dsow">
+  <p class="mute" id="dsonote" style="font-size:14px;margin:0 0 8px"></p>
+  <div class="seg" id="dsof" role="radiogroup" aria-label="Kind of target"><button role="radio" aria-checked="true" data-f="all">All</button><button role="radio" aria-checked="false" data-f="gal">Galaxies</button><button role="radio" aria-checked="false" data-f="neb">Nebulae</button><button role="radio" aria-checked="false" data-f="cl">Clusters</button></div>
+  <div id="dso"></div>
+  <button class="dmore" id="dsotog" aria-expanded="false">More targets</button>
+  </div>
+  </div>
+  <div id="a-map">
   <h3 style="margin:22px 0 8px;font-size:17px">Clear-sky map</h3>
   <div id="amap" class="smap" role="img" aria-label="Cloud cover map for the hours of darkness"></div>
   <div class="rctl" id="actl">
@@ -230,27 +269,25 @@ body.nolog .rate,body.nolog .logsec{display:none!important}
   </div>
   <div class="rleg" id="aleg"></div>
   <p class="mute" id="anote" style="font-size:13px;margin:8px 0 14px">The first frame is the latest satellite image from Meteosat (<a href="https://www.eumetsat.int/">EUMETSAT</a>), with cloud in white (very low cloud and fog can be faint). After that: cloud forecast by the weather models for each hour of astronomical darkness tonight. Where the map shows through clearly, the sky is forecast clear. It's on a grid about 50 km apart, so it shows broad clear areas, not small gaps.</p>
+  </div>
+  <div id="a-next">
   <h3 style="margin:22px 0 0;font-size:17px" id="nlisth">The next nights</h3>
   <div id="nlist"></div>
   <div class="nkey"><span><b style="color:var(--ink)">Cloud:</b></span><span><i style="background:#0b1d3a"></i>Clear</span><span><i style="background:#3d5a80"></i>Mixed</span><span><i style="background:#98a6b3"></i>Cloudy</span><span><i style="background:#0b1d3a;box-shadow:inset 0 0 0 4px #0b1d3a,inset 0 0 0 7px #fff6c8"></i>Moon up</span></div>
-  <div class="nkey"><span><b style="color:var(--ink)">Seeing:</b></span><span><i style="background:#1b7f5a"></i>Excellent</span><span><i style="background:#5fae6e"></i>Good</span><span><i style="background:#c9a24a"></i>Average</span><span><i style="background:#d9774a"></i>Poor</span><span><i style="background:#b23a48"></i>Bad</span></div>
-  <h3 style="margin:22px 0 8px;font-size:17px">Milky Way core</h3>
-  <div id="mw"><div class="card mute">Working out when the core is up…</div></div>
-  <h3 style="margin:22px 0 8px;font-size:17px">Deep-sky targets tonight</h3>
-  <div class="dsow" id="dsow">
-  <p class="mute" id="dsonote" style="font-size:14px;margin:0 0 8px"></p>
-  <div class="seg" id="dsof" role="radiogroup" aria-label="Kind of target"><button role="radio" aria-checked="true" data-f="all">All</button><button role="radio" aria-checked="false" data-f="gal">Galaxies</button><button role="radio" aria-checked="false" data-f="neb">Nebulae</button><button role="radio" aria-checked="false" data-f="cl">Clusters</button></div>
-  <div id="dso"></div>
-  <button class="dmore" id="dsotog" aria-expanded="false">More targets</button>
+  <div class="nkey" data-m="deep planets"><span><b style="color:var(--ink)">Seeing:</b></span><span><i style="background:#1b7f5a"></i>Excellent</span><span><i style="background:#5fae6e"></i>Good</span><span><i style="background:#c9a24a"></i>Average</span><span><i style="background:#d9774a"></i>Poor</span><span><i style="background:#b23a48"></i>Bad</span></div>
   </div>
+  <div id="a-how" data-m="deep planets">
   <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:28px">How seeing and transparency are worked out</summary>
     <p><b>Seeing</b> is how steady the air is: poor seeing makes stars twinkle and planets blur at high magnification. The app estimates it in arcseconds from the jet stream speed (winds around 9–12 km up), how much the wind changes with height between about 1.5 km and 10 km, and surface wind. It uses ECMWF and GFS upper-air winds. Lower is better: under 1.3″ is excellent, and 2–3″ is typical for Ireland.</p>
     <p><b>Transparency</b> is how clear the air is between you and the stars, which matters most for faint galaxies and nebulae. It's scored from total water vapour in the air, humidity at 3–9 km (thin haze and cirrus forming), and dust and smoke (aerosol optical depth from the Copernicus CAMS forecast).</p>
     <p>Where available, <a href="https://www.7timer.info/">7Timer</a>'s astro forecast is shown alongside as a second opinion. These are estimates; your own notes on real nights are the best way to check them.</p>
   </details>
+  </div>
+  <div id="a-log" data-m="deep planets">
   <div class="logsec"><h2 style="margin-top:28px">Your seeing log</h2>
   <p class="mute" style="margin-top:-6px">Rate the seeing on nights you're out, and it's saved next to both forecasts so you can see which one to trust. Stored in this browser on this device only.</p>
   <div id="alog"></div></div>
+  </div>
 </section>
 
 <style>
@@ -1210,20 +1247,149 @@ function renderAstro(){
       ${blocks(x)}${seeBlocks(x)}${hourLabels(x)}
       <div class="nfacts">
         <div><b>${x.best?`${x.best}h from ${hhmm(x.bs)}`:'None'}</b><span class="mute">best clear stretch (most models clear)</span></div>
-        <div><b>${Math.round(x.ill*100)}% lit</b><span class="mute">moon, ${x.ill<0.1?'too faint to matter':`down for ${x.moonFree} of ${x.hrs.length} dark hours`}</span></div>
-        <div><b>${x.moonFreeClear}h</b><span class="mute">clear and moon-free</span></div>
-        <div><b>${dewTxt}</b><span class="mute">dew risk</span></div>
+        <div data-m="mw deep aurora"><b>${Math.round(x.ill*100)}% lit</b><span class="mute">moon, ${x.ill<0.1?'too faint to matter':`down for ${x.moonFree} of ${x.hrs.length} dark hours`}</span></div>
+        <div data-m="mw deep"><b>${x.moonFreeClear}h</b><span class="mute">clear and moon-free</span></div><div data-m="planets"><b>${Math.round(x.ill*100)}% lit</b><span class="mute">moon${x.ill>0.05?`, up for ${x.hrs.length-x.moonFree} of ${x.hrs.length} dark hours`:''}</span></div>
+        <div data-m="mw deep planets"><b>${dewTxt}</b><span class="mute">dew risk</span></div>
         <div><b>${T(x.t)}° low</b><span class="mute">wind ${W(x.w)} ${wu()}</span></div>
         <div><b>${ok(x.cc)?Math.round(x.cc)+'%':'–'}</b><span class="mute">typical cloud across ${x.models} models${x.rain?', showers possible':''}</span></div>
-        <div><b><span class="flab">Seeing</span> <span style="color:${ok(x.see)?seeCls(x.see)[2]:'inherit'}">${ok(x.see)?seeCls(x.see)[1]+' ~'+x.see.toFixed(1)+'″':'–'}</span></b><span class="mute">steadiness of the air${ok(x.jet)?`, jet stream ${W(x.jet)} ${wu()}`:''}${x.t7s?`. 7Timer: ${T7T[x.t7s]} (${T7S[x.t7s]})`:''}</span></div>
-        <div><b><span class="flab">Transparency</span> <span style="color:${ok(x.tr)?trCol(x.tr):'inherit'}">${ok(x.tr)?trCls(x.tr):'–'}</span></b><span class="mute">clearness of the air${ok(x.tcwv)?`, water vapour ${Math.round(x.tcwv)} kg/m²`:''}${ok(x.aod)?`, haze ${x.aod.toFixed(2)} AOD`:''}${x.t7t?`. 7Timer: ${T7T[x.t7t]}`:''}</span></div>
-      </div>${ok(x.see)||ok(x.tr)?`<p class="mute" style="font-size:13px;margin:8px 0 0">Seeing and transparency are for the clearest hours of the night.</p>`:''}${n.start<=now?seeRateRow(n):''}</div>`};
+        <div data-m="deep planets"><b><span class="flab">Seeing</span> <span style="color:${ok(x.see)?seeCls(x.see)[2]:'inherit'}">${ok(x.see)?seeCls(x.see)[1]+' ~'+x.see.toFixed(1)+'″':'–'}</span></b><span class="mute">steadiness of the air${ok(x.jet)?`, jet stream ${W(x.jet)} ${wu()}`:''}${x.t7s?`. 7Timer: ${T7T[x.t7s]} (${T7S[x.t7s]})`:''}</span></div>
+        <div data-m="mw deep"><b><span class="flab">Transparency</span> <span style="color:${ok(x.tr)?trCol(x.tr):'inherit'}">${ok(x.tr)?trCls(x.tr):'–'}</span></b><span class="mute">clearness of the air${ok(x.tcwv)?`, water vapour ${Math.round(x.tcwv)} kg/m²`:''}${ok(x.aod)?`, haze ${x.aod.toFixed(2)} AOD`:''}${x.t7t?`. 7Timer: ${T7T[x.t7t]}`:''}</span></div>
+      </div>${ok(x.see)||ok(x.tr)?`<p class="mute" data-m="deep" style="font-size:13px;margin:8px 0 0">Seeing and transparency are for the clearest hours of the night.</p>`:''}${n.start<=now?seeRateRow(n):''}</div>`};
   $('#nights').innerHTML=ns.slice(0,2).map(big).join('');
   renderAlog();
-  renderDSO();setTimeout(renderMW,0);
+  renderDSO();setTimeout(renderMW,0);renderPlanets();renderAurora();
   $('#nlist').innerHTML=ns.slice(2).map(n=>{const x=n.start?nightDetail(n):null,has=x&&x.known;
-    return `<div class="nrow"><div class="nhead"><b>${esc(title(n))}</b>${n.start?`<span class="mute">${hhmm(n.start)}–${hhmm(n.end)}</span>`:''}<span class="nsc">${has?`<b>${x.score}%</b> clear${ok(x.see)?` · <span style="color:${seeCls(x.see)[2]};font-weight:700">${seeCls(x.see)[1]}</span> seeing`:''}`:''}</span></div>
+    return `<div class="nrow"><div class="nhead"><b>${esc(title(n))}</b>${n.start?`<span class="mute">${hhmm(n.start)}–${hhmm(n.end)}</span>`:''}<span class="nsc">${has?`<b>${x.score}%</b> clear${ok(x.see)?`<span data-m="deep planets"> · <span style="color:${seeCls(x.see)[2]};font-weight:700">${seeCls(x.see)[1]}</span> seeing</span>`:''}`:''}</span></div>
       ${has?blocks(x)+seeBlocks(x)+hourLabels(x):`<span class="mute">${n.start?'No forecast yet':'No astronomical darkness'}</span>`}</div>`}).join('');
+}
+
+/* ---------- Astro modes ----------
+   Testers found the Astro tab hard to read, so it asks what you're shooting and
+   shows only what matters for that, in the best order. */
+const AMODES={
+  mw:{order:['a-nights','a-mw','a-map','a-next'],intro:'For Milky Way and nightscape photos you want a clear, dark, moonless sky and clean air (transparency). Seeing doesn\'t matter with wide lenses.'},
+  deep:{order:['a-nights','a-dso','a-map','a-next','a-how','a-log'],intro:'For galaxies and nebulae you want clear, moon-free hours and clean air (transparency). Seeing matters too at long focal lengths.'},
+  planets:{order:['a-planets','a-nights','a-map','a-next','a-how','a-log'],intro:'For planets and the Moon, steady air (good seeing) matters most. A bright moon or a little haze hardly matters, and planets can be shot in twilight.'},
+  aurora:{order:['a-aurora','a-nights','a-map','a-next'],intro:'For the aurora you need a geomagnetic storm, a dark sky and a clear, low view to the north. The moon matters much less.'}};
+let amode=store.get('amode',null);
+function setAmode(m,save){
+  const sec=$('#astrosec');if(!sec)return;m=AMODES[m]?m:'mw';amode=m;if(save)store.set('amode',m);
+  sec.dataset.amode=m;$('#amhint').hidden=!!store.get('amode',null);
+  $('#amodes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.am===m)));
+  $('#amintro').textContent=AMODES[m].intro;
+  for(const id of AMODES[m].order)sec.appendChild($('#'+id));
+  for(const id of ['a-aurora','a-planets','a-mw','a-dso','a-how','a-log'])if(!AMODES[m].order.includes(id))sec.appendChild($('#'+id));
+  amap.fit&&amap.fit();
+}
+$('#amodes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAmode(b.dataset.am,true)});
+
+/* ---------- planets ----------
+   Positions from NASA JPL's approximate orbital elements (E. M. Standish, valid 1800–2050),
+   good to a few arcminutes: plenty for knowing where to point. */
+const PEL={ // a, e, I, L, long. of perihelion, long. of node: value and change per century
+  Mercury:[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.2503235,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
+  Venus:[0.72333566,0.0000039,0.00677672,-0.00004107,3.39467605,-0.0007889,181.9790995,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
+  Earth:[1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0],
+  Mars:[1.52371034,0.00001847,0.0933941,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343],
+  Jupiter:[5.202887,-0.00011607,0.04838624,-0.00013253,1.30439695,-0.00183714,34.39644051,3034.74612775,14.72847983,0.21252668,100.47390909,0.20469106],
+  Saturn:[9.53667594,-0.0012506,0.05386179,-0.00050991,2.48599187,0.00193609,49.95424423,1222.49362201,92.59887831,-0.41897216,113.66242448,-0.28867794],
+  Uranus:[19.18916464,-0.00196176,0.04725744,-0.00004397,0.77263783,-0.00242939,313.23810451,428.48202785,170.9542763,0.40805281,74.01692503,0.04240589],
+  Neptune:[30.06992276,0.00026291,0.00859048,0.00005105,1.77004347,0.00035372,-55.12002969,218.45945325,44.96476227,-0.32241464,131.78422574,-0.00508664]};
+const PINFO={Mercury:{H:-0.42,d:6.74,c:'#b9ada2'},Venus:{H:-4.40,d:16.92,c:'#f2e6c2'},Mars:{H:-1.52,d:9.36,c:'#d9663e'},Jupiter:{H:-9.40,d:196.7,c:'#dcb48e'},
+  Saturn:{H:-8.88,d:165.6,c:'#e8d195'},Uranus:{H:-7.19,d:70.5,c:'#a6d9e1'},Neptune:{H:-6.87,d:68.3,c:'#6a8ce6'}};
+function helio(name,u){
+  const R=Math.PI/180,T=(u/86400+2440587.5-2451545)/36525,q=PEL[name],v=i=>q[i]+q[i+1]*T;
+  const a=v(0),e=v(2),I=v(4)*R,L=v(6),w=v(8),O=v(10)*R,om=(w-v(10))*R;
+  let M=((L-w)%360+540)%360-180;M*=R;let E=M+e*Math.sin(M);for(let k=0;k<8;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),co=Math.cos(om),so=Math.sin(om),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
+  return [(co*cO-so*sO*cI)*x+(-so*cO-co*sO*cI)*y,(co*sO+so*cO*cI)*x+(-so*sO+co*cO*cI)*y,so*sI*x+co*sI*y]}
+function planetRaDec(name,u){
+  const p=helio(name,u),E=helio('Earth',u),g=[p[0]-E[0],p[1]-E[1],p[2]-E[2]],eps=23.43928*Math.PI/180;
+  const xe=g[0],ye=g[1]*Math.cos(eps)-g[2]*Math.sin(eps),ze=g[1]*Math.sin(eps)+g[2]*Math.cos(eps);
+  const D=Math.hypot(...g),r=Math.hypot(...p),Re=Math.hypot(...E);
+  const ra=((Math.atan2(ye,xe)*12/Math.PI)+24)%24,dec=Math.atan2(ze,Math.hypot(xe,ye))*180/Math.PI;
+  const ph=Math.acos(clamp((r*r+D*D-Re*Re)/(2*r*D),-1,1))*180/Math.PI,el=Math.acos(clamp((D*D+Re*Re-r*r)/(2*D*Re),-1,1))*180/Math.PI;
+  const inf=PINFO[name];let mag=inf.H+5*Math.log10(r*D);
+  mag+=name==='Mercury'?0.038*ph-0.000273*ph*ph+0.000002*ph**3:name==='Venus'?0.0009*ph+0.000239*ph*ph-0.00000065*ph**3:name==='Mars'?0.016*ph:name==='Jupiter'?0.005*ph:0;
+  return {ra,dec,D,mag,size:inf.d/D,el}}
+function plNight(){ // the next stretch with the sun 6° or more below the horizon, within 24 hours
+  const R=Math.PI/180,now=Date.now()/1000,ts=[];let started=false;
+  for(let t=Math.floor(now/600)*600;t<now+30*3600;t+=600){const dark=SunCalc.getPosition(new Date(t*1000),place.lat,place.lon).altitude/R<-6;
+    if(dark){ts.push(t);started=true}else if(started)break}
+  return ts}
+let plMemo=null;
+function renderPlanets(){
+  if(!window.SunCalc||!$('#pla'))return;
+  const ts=plNight();if(!ts.length){$('#pla').innerHTML='<div class="card mute">The sky doesn\'t get dark enough in the next day.</div>';return}
+  const key=`${place.lat},${place.lon}|${ts[0]}`;
+  if(plMemo?.key!==key){const mid=ts[Math.floor(ts.length/2)];
+    const list=Object.keys(PINFO).map(n=>{let best=-90,bt=null,baz=0,up=[];
+      for(const t of ts){const q=planetRaDec(n,t),[a,az]=altAz(q.ra,q.dec,t,place.lat,place.lon);if(a>best){best=a;bt=t;baz=az}if(a>=8)up.push(t)}
+      return {n,...planetRaDec(n,mid),best,bt,baz,from:up[0],to:up.length?up[up.length-1]+600:null,h:up.length/6}});
+    plMemo={key,list}}
+  const ns=nights(),nx=ns.find(x=>x.start&&!x.past),dt=nx?nightDetail(nx):null;
+  const seeAt=t=>{const h=(dt?.hrs||[]).filter(h=>ok(h.air?.see)).sort((a,b)=>Math.abs(a.u+1800-t)-Math.abs(b.u+1800-t))[0];return h&&Math.abs(h.u+1800-t)<2.5*3600?h.air.see:null};
+  const up=plMemo.list.filter(p=>p.h>=0.34&&p.el>=12).sort((a,b)=>a.mag-b.mag),off=plMemo.list.filter(p=>!up.includes(p));
+  // the Moon as a target too
+  const R=Math.PI/180;let mb=-90,mt=null,maz=0,mup=[];for(const t of ts){const m=SunCalc.getMoonPosition(new Date(t*1000),place.lat,place.lon),a=m.altitude/R;if(a>mb){mb=a;mt=t;maz=(m.azimuth/R+180)%360}if(a>=8)mup.push(t)}
+  const mi=SunCalc.getMoonIllumination(new Date(ts[0]*1000));
+  const row=(dot,name,sub,when,right)=>`<div class="plc">${dot}<div><b>${name}</b> <span class="pm">${sub}</span></div><div class="pr">${right}</div><div class="pm">${when}</div></div>`;
+  const seeTxt=s=>s==null?'':` · seeing <span style="color:${seeCls(s)[2]};font-weight:700">${seeCls(s)[1]}</span>`;
+  const items=up.map(p=>row(`<i style="background:${PINFO[p.n].c}"></i>`,p.n,`magnitude ${p.mag.toFixed(1)} · ${p.size>=10?Math.round(p.size):p.size.toFixed(1)}″ across${p.n==='Uranus'||p.n==='Neptune'?' · needs a telescope':''}`,
+    `Up ${hhmm(p.from)}–${hhmm(Math.min(p.to,ts[ts.length-1]+600))}${seeTxt(seeAt(p.bt))}`,`<b>${Math.round(p.best)}°</b>${compass16(p.baz)} at ${hhmm(p.bt)}`));
+  if(mup.length)items.splice(0,0,row(moonImg(mi.phase,'',56).replace('<canvas','<canvas style="width:28px;height:28px"'),'Moon',`${Math.round(mi.fraction*100)}% lit · ${phaseName(mi.phase)}`,
+    `Up ${hhmm(mup[0])}–${hhmm(Math.min(mup[mup.length-1]+600,ts[ts.length-1]+600))}${seeTxt(seeAt(mt))}`,`<b>${Math.round(mb)}°</b>${compass16(maz)} at ${hhmm(mt)}`));
+  const why=p=>p.el<12?'too close to the Sun':'not up while it\'s dark';
+  $('#pla').innerHTML=`<p class="mute" style="font-size:14px;margin:0 0 8px">From ${hhmm(ts[0])}, when the sky is dark enough, until ${hhmm(ts[ts.length-1]+600)}. Brightest first; the angle is its highest point tonight, and it's sharpest then, when it's highest above the haze.</p>
+    ${items.join('')||'<div class="card mute">No planets are well placed tonight.</div>'}
+    ${off.length?`<p class="mute plnot">Not tonight: ${off.map(p=>`${p.n} (${why(p)})`).join(', ')}.</p>`:''}`;
+  window.paintMoons&&paintMoons($('#pla'));
+}
+
+/* ---------- aurora ----------
+   NOAA's planetary Kp index (now and 3-day forecast), turned into what it means from here.
+   The aurora's southern edge moves about 2° of geomagnetic latitude south per step of Kp. */
+const KPURL='https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json';
+let kpData=store.get('kp',null),kpBusy=false,kpTried=0;
+async function ensureKp(){
+  if(kpBusy||Date.now()-kpTried<60e3||(kpData&&Date.now()-kpData.at<15*60e3))return;kpBusy=true;kpTried=Date.now();
+  for(const u of [KPURL,PX+'/p?u='+encodeURIComponent(KPURL)]){
+    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+      const rows=(Array.isArray(j[0])?j.slice(1).map(a=>({time_tag:a[0],kp:+a[1],observed:a[2]})):j).map(x=>({t:Date.parse(x.time_tag.replace(' ','T')+'Z')/1000,kp:+x.kp,k:x.observed})).filter(x=>ok(x.t)&&ok(x.kp));
+      if(rows.length){kpData={at:Date.now(),rows};store.set('kp',kpData);break}}catch{}}
+  kpBusy=false;setTimeout(renderAurora,0);
+}
+function geomagLat(lat,lon){const R=Math.PI/180,pl=80.8*R,pn=-72.7*R;
+  return Math.asin(Math.sin(lat*R)*Math.sin(pl)+Math.cos(lat*R)*Math.cos(pl)*Math.cos(lon*R-pn))/R}
+function renderAurora(){
+  if(!$('#aur'))return;
+  if(!kpData){$('#aur').innerHTML=`<div class="card mute">${kpTried&&!kpBusy?'Couldn\'t reach NOAA\'s space weather service. It will try again shortly.':'Loading space weather from NOAA…'}</div>`;ensureKp();return}
+  if(Date.now()-kpData.at>15*60e3)ensureKp();
+  const gm=geomagLat(place.lat,place.lon),need=o=>clamp((67.5-(gm+o))/2,0,9),kCam=need(3),kEye=need(1),kOver=need(-3);
+  const lvl=k=>k>=kOver?[3,'Overhead','#9b5de5']:k>=kEye?[2,'Naked eye','#2fa36b']:k>=kCam?[1,'Camera','#b7c93a']:[0,'Unlikely','#5b6b78'];
+  const now=Date.now()/1000,R=Math.PI/180,rows=kpData.rows;
+  const cur=[...rows].filter(x=>x.t<=now&&x.k!=='predicted').pop()||rows.filter(x=>x.t<=now).pop();
+  const b0=Math.floor(now/10800)*10800,blocks=[];
+  for(let i=0;i<8;i++){const t=b0+i*10800,x=rows.find(r=>r.t===t);
+    let dark=false;for(let s=t;s<t+10800;s+=1800)if(SunCalc.getPosition(new Date((s+900)*1000),place.lat,place.lon).altitude/R<-12)dark=true;blocks.push({t,kp:x?.kp,dark})}
+  const ns=nights(),nx=ns.find(x=>x.start&&!x.past),dt=nx?nightDetail(nx):null;
+  const clearIn=b=>{const h=(dt?.hrs||[]).filter(h=>h.u>=b.t&&h.u<b.t+10800&&h.chance!=null);return h.length?h.reduce((a,h)=>a+h.chance,0)/h.length:null};
+  const good=blocks.filter(b=>b.dark&&ok(b.kp)&&lvl(b.kp)[0]>0).sort((a,b)=>b.kp-a.kp)[0];
+  const maxTonight=Math.max(0,...blocks.filter(b=>b.dark&&ok(b.kp)).map(b=>b.kp));
+  let head,sub;
+  if(good){const L=lvl(good.kp),c=clearIn(good);head=`${L[1]} chance ${hhmm(good.t)}–${hhmm(good.t+10800)}`;
+    sub=`Kp ${good.kp.toFixed(1)} forecast${c!=null?`, with a ${Math.round(c*100)}% chance of clear sky then`:''}. ${L[0]===1?'It would be low on the northern horizon, picked up by the camera more than the eye.':L[0]===2?'Look low to the north; it may be faint to the eye but strong on camera.':'It could reach high in the sky.'}`}
+  else{head='Aurora unlikely tonight';sub=`Forecast Kp reaches ${maxTonight.toFixed(1)} while it's dark; from ${place.name} you need about Kp ${kCam.toFixed(0)} for the camera.`}
+  // the next three nights: highest forecast Kp in the dark
+  const days=[1,2,3].map(d=>{const from=Math.floor((now+tz)/86400)*86400-tz+d*86400-6*3600,to=from+12*3600+6*3600;
+    const ks=rows.filter(r=>r.t>=from&&r.t<to).map(r=>r.kp);return {from:from+6*3600,k:ks.length?Math.max(...ks):null}}).filter(d=>d.k!=null);
+  $('#aur').innerHTML=`<div class="aur"><div class="aurbig"><b>${head}</b></div><p class="mute" style="margin:4px 0 0;font-size:14px">${sub}</p>
+    <div class="aurrow" role="img" aria-label="Forecast Kp for the next 24 hours">${blocks.map(b=>{const L=ok(b.kp)?lvl(b.kp):null;
+      return `<div><i style="background:${L?L[2]:'var(--line)'};opacity:${b.dark?1:.35}" title="${hhmm(b.t)}: ${ok(b.kp)?'Kp '+b.kp.toFixed(1)+' · '+L[1]:'no forecast'}${b.dark?'':' · daylight'}">${ok(b.kp)?b.kp.toFixed(1):'–'}</i>${hhmm(b.t).slice(0,2)}</div>`}).join('')}</div>
+    <div class="aurkey"><span style="--c:#5b6b78">Unlikely</span><span style="--c:#b7c93a">Camera, low north</span><span style="--c:#2fa36b">Naked eye</span><span style="--c:#9b5de5">Overhead</span><span>faded: daylight</span></div>
+    <p style="font-size:14px;margin:10px 0 0"><b>Kp now ${cur?cur.kp.toFixed(1):'–'}</b> <span class="mute">(NOAA, 3-hour blocks)</span></p>
+    ${days.length?`<div class="aurdays">${days.map(d=>{const L=lvl(d.k);return `<div><span class="mute">${new Date((d.from+tz)*1000).toLocaleDateString('en',{weekday:'short',timeZone:'UTC'})} night</span><b style="color:${L[0]?L[2]:'inherit'}">Kp ${d.k.toFixed(1)}</b>${L[1]}</div>`}).join('')}</div>`:''}
+    <p class="mute" style="font-size:13px;margin:12px 0 0">From ${esc(place.name)} (${gm.toFixed(0)}° geomagnetic latitude) you need roughly Kp ${kCam.toFixed(1)} to catch it on camera low in the north, Kp ${kEye.toFixed(1)} to see it by eye, and Kp ${kOver.toFixed(1)} for it overhead. Kp forecasts beyond a day are rough and storms can arrive at short notice, so also watch <a href="https://aurorawatch.lancs.ac.uk/">AuroraWatch UK</a> and <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA's 30-minute forecast</a>. Find a dark spot with a clear view north, away from town lights.</p></div>`;
 }
 
 /* ---------- Milky Way core ----------
@@ -2152,6 +2318,7 @@ document.addEventListener('click',async e=>{
 });
 renderInstall();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+setAmode(amode||'mw',false);
 /* first run: wait briefly for the location before loading, so it isn't loaded twice */
 if(!localStorage.getItem('wx.place')&&navigator.geolocation){let started=false;const go=()=>{if(!started){started=true;load()}};
   const t=setTimeout(go,8000);autoLocate(true).then(got=>{clearTimeout(t);if(got)started=true;else go()})}

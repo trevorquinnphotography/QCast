@@ -28,6 +28,7 @@ const HOSTS = {
   'air-quality-api.open-meteo.com': 1800,
   'marine-api.open-meteo.com': 3600,
   'geocoding-api.open-meteo.com': 86400,
+  'services.swpc.noaa.gov': 600,
   'api.met.no': 900,
   'openaccess.pf.api.met.ie': 900,
   'www.met.ie': 300,
